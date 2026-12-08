@@ -35,6 +35,17 @@ It's built with plain HTML, CSS and JavaScript: no framework and no build step. 
 - **Report a problem.** Riders can report a wrong fare, platform or exit from any route or station; a confirmed fare report becomes a checked fare in `data/fare-checks.json`.
 - **Mobile first and accessible.** It meets WCAG AA contrast and works from 380px phones up to desktop.
 
+## Trips: trains and buses across Thailand
+
+[`/trips/`](https://metro-buddy.pages.dev/trips/) plans a trip between any two of Thailand's 77 provinces:
+
+- **Every long-distance SRT train** (55 services on the Northern, Northeastern, Southern, Kanchanaburi and Eastern lines) with departure and arrival times, night trains, and the classes each one carries.
+- **Train + bus** for places without a railway: Phuket, Krabi and Phang Nga via Surat Thani, Chiang Rai and Mae Hong Son via Chiang Mai, and so on.
+- **Buses** from the right Bangkok terminal (Mo Chit 2, Ekkamai or Sai Tai Mai), or directly between nearby provinces, with a link to Metro Buddy for getting to the terminal or station.
+- **Fares** for each class. Train fares are worked out from distance and checked against the published Bangkok-Chiang Mai fares; bus fares use Transport Co. (BKS) 1st-class rates (about 0.84 baht per km, e.g. Bangkok-Nong Khai 515 baht) and are always marked "about".
+
+The timetable is in `trips/tools/trains.txt` and the provinces in `trips/tools/provinces.txt`; `node trips/tools/build.mjs` turns them into `trips/data/trips.json`.
+
 ## How the route finding works
 
 The network is a graph, and the app finds the cheapest path through it with **Dijkstra's algorithm** (`js/route.js`).
@@ -71,6 +82,7 @@ Platform numbers follow the same rule. They're used only where a source confirms
 - **Fares:** official fare tables and notices from BTS (station-to-station PDFs, effective 1 Nov 2025), the Royal Gazette (MRT Blue and Purple, effective 3 Jul 2026), EBM (MRT Yellow) and SRTET (SRT Red lines). The estimates for the Gold Line, Pink Line and Airport Rail Link come from news and travel sources, which are named in the data and marked as estimates. Every source is listed with a link in `data/transit.json`.
 - **Platforms:** station layouts from Wikipedia, in English and Thai, checked against the network. Each station records the exact article revisions it came from (see `tools/platform-research/`).
 - **Stations and coordinates:** compiled for this project. Coordinates are approximate.
+- **Trips:** SRT train times from [rail-thailand.pages.dev](https://rail-thailand.pages.dev/trains) (the official timetable, updated 6 Jan 2026); Bangkok-Chiang Mai fares from [train36](https://www.train36.com/bangkok-to-chiang-mai-train.html); bus fares and terminals from Transport Co. (BKS) notices. Road distances are approximate.
 - **Places (landmarks):** names and locations from [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the ODbL, in `data/landmarks.json`. The live map search uses OpenStreetMap's Nominatim service.
 - **Cafés:** [Kafé Bangkok](https://kafe-bangkok.pages.dev) ([source](https://github.com/dilshangulati07/kafe-bangkok)).
 - **Hero photo:** [BTS SkyTrain](https://commons.wikimedia.org/wiki/File:BTS_SKY_TRAIN_(8).jpg) by PEAK99, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), via Wikimedia Commons. Cropped and resized to WebP and JPEG by `tools/optimize-hero.py`. The files in `images/` are under the same licence.

@@ -3,7 +3,7 @@
 export const STRINGS = {
   en: {
     tagline: 'Bangkok rail, made simple',
-    navRoute: 'Route', navMap: 'Map', navFares: 'Fares',
+    navRoute: 'Route', navMap: 'Map', navFares: 'Fares', navTrips: 'Trips',
     heroTitle: 'Metro Buddy',
     heroLead: 'Every BTS, MRT and Airport Link route in Bangkok, with fares and platforms.',
     heroAlt: 'A Bangkok Skytrain arriving at an elevated station',
@@ -143,7 +143,7 @@ export const STRINGS = {
   },
   th: {
     tagline: 'รถไฟฟ้ากรุงเทพฯ ง่ายขึ้น',
-    navRoute: 'เส้นทาง', navMap: 'แผนที่', navFares: 'ค่าโดยสาร',
+    navRoute: 'เส้นทาง', navMap: 'แผนที่', navFares: 'ค่าโดยสาร', navTrips: 'ต่างจังหวัด',
     heroTitle: 'Metro Buddy',
     heroLead: 'ทุกเส้นทางบีทีเอส เอ็มอาร์ที และแอร์พอร์ต ลิงก์ในกรุงเทพฯ พร้อมค่าโดยสารและชานชาลา',
     heroAlt: 'รถไฟฟ้าบีทีเอสกำลังเข้าสถานียกระดับในกรุงเทพฯ',

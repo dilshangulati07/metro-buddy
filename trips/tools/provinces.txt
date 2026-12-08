@@ -1,0 +1,80 @@
+# Thailand's 77 provinces for the trip planner.
+# id|English|Thai|region|lat|lng|road km from Bangkok (approx., Department of Highways)|Bangkok bus terminal|train stations (;)|via (station>bus km) for places with no railway
+# Terminals: mochit = Mo Chit 2 (Chatuchak), ekkamai = Eastern (Ekkamai), south = Southern (Sai Tai Mai), city = Bangkok city transit
+bangkok|Bangkok|กรุงเทพมหานคร|central|13.7563|100.5018|0|-|Bangkok (Krung Thep Aphiwat);Bangkok (Hua Lamphong);Thon Buri;Don Mueang;Bang Bamru|
+nonthaburi|Nonthaburi|นนทบุรี|central|13.8621|100.5144|20|city||
+pathum-thani|Pathum Thani|ปทุมธานี|central|14.0208|100.5250|46|city|Rangsit|
+samut-prakan|Samut Prakan|สมุทรปราการ|central|13.5991|100.5998|29|city||
+samut-sakhon|Samut Sakhon|สมุทรสาคร|central|13.5475|100.2744|30|south||
+nakhon-pathom|Nakhon Pathom|นครปฐม|central|13.8199|100.0621|56|south|Nakhon Pathom;Sala Ya|
+samut-songkhram|Samut Songkhram|สมุทรสงคราม|central|13.4098|100.0023|72|south||
+ayutthaya|Ayutthaya|พระนครศรีอยุธยา|central|14.3532|100.5689|76|mochit|Ayutthaya;Bang Pa-in;Ban Phachi Junction|
+ang-thong|Ang Thong|อ่างทอง|central|14.5896|100.4551|108|mochit||Ayutthaya>35
+lopburi|Lopburi|ลพบุรี|central|14.7995|100.6534|153|mochit|Lop Buri 2 (Tha Wung)|
+sing-buri|Sing Buri|สิงห์บุรี|central|14.8936|100.3967|142|mochit||Lop Buri 2 (Tha Wung)>40
+chai-nat|Chai Nat|ชัยนาท|central|15.1851|100.1251|194|mochit||Nakhon Sawan>60
+saraburi|Saraburi|สระบุรี|central|14.5289|100.9101|107|mochit|Saraburi;Kaeng Khoi Junction|
+nakhon-nayok|Nakhon Nayok|นครนายก|central|14.2069|101.2131|107|mochit||
+suphan-buri|Suphan Buri|สุพรรณบุรี|central|14.4745|100.1177|107|south||
+uthai-thani|Uthai Thani|อุทัยธานี|north|15.3835|100.0246|222|mochit||Nakhon Sawan>45
+nakhon-sawan|Nakhon Sawan|นครสวรรค์|north|15.7047|100.1372|240|mochit|Nakhon Sawan;Taphan Hin|
+kamphaeng-phet|Kamphaeng Phet|กำแพงเพชร|north|16.4827|99.5226|358|mochit||Nakhon Sawan>120
+phichit|Phichit|พิจิตร|north|16.4429|100.3487|330|mochit|Phichit;Taphan Hin|
+phitsanulok|Phitsanulok|พิษณุโลก|north|16.8211|100.2659|377|mochit|Phitsanulok|
+phetchabun|Phetchabun|เพชรบูรณ์|north|16.4189|101.1591|346|mochit||Phitsanulok>130
+sukhothai|Sukhothai|สุโขทัย|north|17.0078|99.8230|427|mochit||Phitsanulok>60
+tak|Tak|ตาก|north|16.8840|99.1258|426|mochit||Phitsanulok>145
+uttaradit|Uttaradit|อุตรดิตถ์|north|17.6201|100.0993|491|mochit|Uttaradit;Sila At|
+phrae|Phrae|แพร่|north|18.1446|100.1403|551|mochit|Den Chai|
+nan|Nan|น่าน|north|18.7756|100.7730|668|mochit||Den Chai>140
+lampang|Lampang|ลำปาง|north|18.2888|99.4909|599|mochit|Nakhon Lampang|
+lamphun|Lamphun|ลำพูน|north|18.5745|99.0087|670|mochit|Lamphun|
+chiang-mai|Chiang Mai|เชียงใหม่|north|18.7883|98.9853|696|mochit|Chiang Mai|
+chiang-rai|Chiang Rai|เชียงราย|north|19.9105|99.8406|785|mochit||Chiang Mai>185
+phayao|Phayao|พะเยา|north|19.1666|99.9019|735|mochit||Nakhon Lampang>130
+mae-hong-son|Mae Hong Son|แม่ฮ่องสอน|north|19.3020|97.9654|924|mochit||Chiang Mai>245
+nakhon-ratchasima|Nakhon Ratchasima (Khorat)|นครราชสีมา|northeast|14.9799|102.0978|259|mochit|Nakhon Ratchasima;Pak Chong|
+chaiyaphum|Chaiyaphum|ชัยภูมิ|northeast|15.8068|102.0317|342|mochit||Bua Yai Junction>110
+buriram|Buriram|บุรีรัมย์|northeast|14.9930|103.1029|410|mochit|Buri Ram;Lam Plai Mat|
+surin|Surin|สุรินทร์|northeast|14.8818|103.4936|457|mochit|Surin|
+sisaket|Sisaket|ศรีสะเกษ|northeast|15.1186|104.3220|571|mochit|Si Sa Ket;Kanthararom|
+ubon-ratchathani|Ubon Ratchathani|อุบลราชธานี|northeast|15.2287|104.8564|629|mochit|Ubon Ratchathani|
+yasothon|Yasothon|ยโสธร|northeast|15.7924|104.1452|531|mochit||Ubon Ratchathani>100
+amnat-charoen|Amnat Charoen|อำนาจเจริญ|northeast|15.8657|104.6258|585|mochit||Ubon Ratchathani>75
+roi-et|Roi Et|ร้อยเอ็ด|northeast|16.0538|103.6520|512|mochit||Khon Kaen>115
+maha-sarakham|Maha Sarakham|มหาสารคาม|northeast|16.1851|103.3029|475|mochit||Khon Kaen>75
+kalasin|Kalasin|กาฬสินธุ์|northeast|16.4322|103.5061|519|mochit||Khon Kaen>80
+khon-kaen|Khon Kaen|ขอนแก่น|northeast|16.4419|102.8360|449|mochit|Khon Kaen;Ban Phai|
+udon-thani|Udon Thani|อุดรธานี|northeast|17.4138|102.7872|564|mochit|Udon Thani;Kumphawapi|
+nong-khai|Nong Khai|หนองคาย|northeast|17.8783|102.7420|615|mochit|Nong Khai|
+nong-bua-lamphu|Nong Bua Lamphu|หนองบัวลำภู|northeast|17.2042|102.4260|608|mochit||Udon Thani>50
+loei|Loei|เลย|northeast|17.4860|101.7223|520|mochit||Khon Kaen>205
+bueng-kan|Bueng Kan|บึงกาฬ|northeast|18.3609|103.6466|751|mochit||Udon Thani>185
+sakon-nakhon|Sakon Nakhon|สกลนคร|northeast|17.1545|104.1348|647|mochit||Udon Thani>160
+nakhon-phanom|Nakhon Phanom|นครพนม|northeast|17.3920|104.7695|740|mochit||Udon Thani>250
+mukdahan|Mukdahan|มุกดาหาร|northeast|16.5425|104.7235|642|mochit||Ubon Ratchathani>170
+chachoengsao|Chachoengsao|ฉะเชิงเทรา|east|13.6904|101.0780|82|mochit|Chachoengsao Junction|
+prachinburi|Prachinburi|ปราจีนบุรี|east|14.0509|101.3717|135|mochit||
+sa-kaeo|Sa Kaeo|สระแก้ว|east|13.8240|102.0646|237|mochit||
+chonburi|Chonburi (Pattaya)|ชลบุรี|east|13.3611|100.9847|81|ekkamai|Chon Buri;Si Racha Junction;Pattaya|
+rayong|Rayong|ระยอง|east|12.6814|101.2816|179|ekkamai||
+chanthaburi|Chanthaburi|จันทบุรี|east|12.6114|102.1039|245|ekkamai||
+trat|Trat (Ko Chang)|ตราด|east|12.2428|102.5175|315|ekkamai||
+kanchanaburi|Kanchanaburi|กาญจนบุรี|west|14.0228|99.5328|129|south|Kanchanaburi;Nam Tok;Wang Pho|
+ratchaburi|Ratchaburi|ราชบุรี|west|13.5283|99.8134|100|south|Ratchaburi;Ban Pong|
+phetchaburi|Phetchaburi|เพชรบุรี|west|13.1119|99.9447|123|south|Phetchaburi;Cha-am|
+prachuap-khiri-khan|Prachuap Khiri Khan (Hua Hin)|ประจวบคีรีขันธ์|west|11.8124|99.7973|281|south|Hua Hin;Prachuap Khiri Khan;Bang Saphan Yai;Pran Buri;Ban Krut|
+chumphon|Chumphon|ชุมพร|south|10.4930|99.1800|463|south|Chumphon;Lang Suan|
+ranong|Ranong|ระนอง|south|9.9529|98.6085|568|south||Chumphon>120
+surat-thani|Surat Thani (Samui)|สุราษฎร์ธานี|south|9.1382|99.3217|644|south|Surat Thani;Chaiya|
+phang-nga|Phang Nga (Khao Lak)|พังงา|south|8.4510|98.5251|788|south||Surat Thani>170
+phuket|Phuket|ภูเก็ต|south|7.8804|98.3923|862|south||Surat Thani>290
+krabi|Krabi|กระบี่|south|8.0863|98.9063|814|south||Surat Thani>200
+nakhon-si-thammarat|Nakhon Si Thammarat|นครศรีธรรมราช|south|8.4304|99.9631|780|south|Nakhon Si Thammarat;Thung Song Junction|
+trang|Trang|ตรัง|south|7.5563|99.6114|828|south|Trang;Kantang;Huai Yot|
+phatthalung|Phatthalung|พัทลุง|south|7.6167|100.0740|846|south|Phatthalung|
+satun|Satun|สตูล|south|6.6238|100.0674|973|south||Hat Yai Junction>100
+songkhla|Songkhla (Hat Yai)|สงขลา|south|7.0086|100.4747|950|south|Hat Yai Junction;Padang Besar|
+pattani|Pattani|ปัตตานี|south|6.8696|101.2501|1055|south|Pattani|
+yala|Yala|ยะลา|south|6.5411|101.2804|1084|south|Yala|
+narathiwat|Narathiwat|นราธิวาส|south|6.4255|101.8253|1149|south|Su-Ngai Kolok;Tanyong Mat|

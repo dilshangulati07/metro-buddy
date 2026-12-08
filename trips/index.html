@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Metro Buddy Trips - Thailand by train and bus</title>
+  <meta name="description" content="Plan a trip between any two of Thailand's 77 provinces: every long-distance SRT train with times, night trains and sleepers, bus terminals, and fares in English and Thai.">
+  <meta name="theme-color" content="#0F1B33">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Metro Buddy">
+  <meta property="og:title" content="Metro Buddy Trips - Thailand by train and bus">
+  <meta property="og:description" content="Trains and buses between all 77 provinces, with times and fares. English and Thai.">
+  <meta property="og:url" content="https://metro-buddy.pages.dev/trips/">
+  <link rel="canonical" href="https://metro-buddy.pages.dev/trips/">
+  <meta property="og:image" content="https://metro-buddy.pages.dev/img/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/trips/css/trips.css">
+  <link rel="preload" href="/trips/data/trips.json" as="fetch" crossorigin>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap topbar__inner">
+      <a class="brand" href="/" aria-label="Metro Buddy home">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#FFFFFF"/>
+          <path d="M8 22V12.5l8 7 8-7V22" fill="none" stroke="#0F1B33" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="8" cy="22" r="2.6" fill="#7AB800"/>
+          <circle cx="24" cy="22" r="2.6" fill="#1E4F9C"/>
+        </svg>
+        <span class="brand__name">Metro Buddy</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="/" data-i18n="navMetro">Bangkok metro</a>
+        <a href="/trips/" aria-current="page" data-i18n="navTrips">Trips</a>
+      </nav>
+      <button class="lang" type="button" id="lang-toggle" lang="th">ภาษาไทย</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="trip-hero" aria-labelledby="trip-title">
+      <div class="wrap">
+        <h1 class="trip-hero__title" id="trip-title" data-i18n="title">Thailand by train and bus</h1>
+        <p class="trip-hero__lead" data-i18n="lead">Pick any two of the 77 provinces. See every train with its times, the night trains and sleepers, and the bus from the right Bangkok terminal.</p>
+
+        <form class="trip-form card" id="trip-form" autocomplete="off">
+          <div class="trip-form__ends">
+            <label class="trip-field">
+              <span class="trip-field__label" data-i18n="from">From</span>
+              <select id="from" required></select>
+            </label>
+            <button class="swap" type="button" id="swap" aria-label="Swap from and to" data-i18n-aria="swap">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3v14M6 17l-3-3M6 17l3-3M14 17V3M14 3l-3 3M14 3l3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <label class="trip-field">
+              <span class="trip-field__label" data-i18n="to">To</span>
+              <select id="to" required></select>
+            </label>
+          </div>
+          <button class="btn btn--primary trip-form__go" type="submit" data-i18n="go">Show trains and buses</button>
+          <p class="trip-form__status" id="status" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="popular">
+          <p class="popular__label" data-i18n="popular">Popular trips</p>
+          <ul class="popular__list" id="popular"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="trip-result" id="result" hidden aria-live="polite">
+      <div class="wrap" id="result-inner"></div>
+    </section>
+
+    <section class="trip-notes">
+      <div class="wrap trip-notes__grid">
+        <div class="card">
+          <h2 data-i18n="aboutTitle">Where the numbers come from</h2>
+          <p data-i18n="aboutTrains">Train times are the State Railway of Thailand timetable. Long-distance trains leave Bangkok from Krung Thep Aphiwat (Bang Sue); the Kanchanaburi line leaves from Thon Buri and the eastern line from Hua Lamphong.</p>
+          <p data-i18n="aboutFares">Fares marked "about" are worked out from distance, checked against published SRT and Transport Co. (BKS) fares. Check the price when you book.</p>
+          <ul class="sources" id="sources"></ul>
+        </div>
+        <div class="card">
+          <h2 data-i18n="termTitle">Bangkok bus terminals</h2>
+          <ul class="terminals" id="terminals"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <p>&copy; 2026 Dilshan Gulati · <a href="/" data-i18n="navMetro">Bangkok metro</a> · <a href="https://kafe-bangkok.pages.dev">Kafé</a></p>
+    </div>
+  </footer>
+  <script type="module" src="/trips/js/app.js"></script>
+</body>
+</html>
