@@ -2,7 +2,7 @@
 [build]
   publish = "."
 
-# Kafé Bangkok does not send CORS headers, so proxy its café list through
+# Kafé Thailand does not send CORS headers, so proxy its café list through
 # this site (same origin). The app falls back to hiding the café section
 # if this fails.
 [[redirects]]

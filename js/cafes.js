@@ -1,6 +1,6 @@
-// cafes.js - loads Kafé Bangkok's café list and finds cafés near a point.
+// cafes.js - loads Kafé Thailand's café list and finds cafés near a point.
 //
-// Kafé Bangkok's site does not send CORS headers, so a browser on another
+// Kafé Thailand's site does not send CORS headers, so a browser on another
 // domain cannot read it directly. A Cloudflare Pages Function
 // (functions/kafe/cafes.json.js) passes the file on from this site's own
 // address (same origin, no CORS needed). We try that first, then the direct
@@ -46,7 +46,7 @@ export function cafesNear(cafes, points, limit = 9) {
     .slice(0, limit);
 }
 
-/** Link into Kafé Bangkok with the café's name as the search query. */
+/** Link into Kafé Thailand with the café's name as the search query. */
 export function kafeLink(cafe) {
   return `${KAFE_SITE}#q=${encodeURIComponent(cafe.name)}`;
 }
