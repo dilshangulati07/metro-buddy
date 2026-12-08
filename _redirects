@@ -1,0 +1,2 @@
+/trips https://thai-trips.pages.dev/ 301
+/trips/* https://thai-trips.pages.dev/:splat 301

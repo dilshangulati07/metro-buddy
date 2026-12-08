@@ -35,16 +35,9 @@ It's built with plain HTML, CSS and JavaScript: no framework and no build step. 
 - **Report a problem.** Riders can report a wrong fare, platform or exit from any route or station; a confirmed fare report becomes a checked fare in `data/fare-checks.json`.
 - **Mobile first and accessible.** It meets WCAG AA contrast and works from 380px phones up to desktop.
 
-## Trips: trains and buses across Thailand
+## Trips across Thailand
 
-[`/trips/`](https://metro-buddy.pages.dev/trips/) plans a trip between any two of Thailand's 77 provinces:
-
-- **Every long-distance SRT train** (55 services on the Northern, Northeastern, Southern, Kanchanaburi and Eastern lines) with departure and arrival times, night trains, and the classes each one carries.
-- **Train + bus** for places without a railway: Phuket, Krabi and Phang Nga via Surat Thani, Chiang Rai and Mae Hong Son via Chiang Mai, and so on.
-- **Buses** from the right Bangkok terminal (Mo Chit 2, Ekkamai or Sai Tai Mai), or directly between nearby provinces, with a link to Metro Buddy for getting to the terminal or station.
-- **Fares** for each class. Train fares are worked out from distance and checked against the published Bangkok-Chiang Mai fares; bus fares use Transport Co. (BKS) 1st-class rates (about 0.84 baht per km, e.g. Bangkok-Nong Khai 515 baht) and are always marked "about".
-
-The timetable is in `trips/tools/trains.txt` and the provinces in `trips/tools/provinces.txt`; `node trips/tools/build.mjs` turns them into `trips/data/trips.json`.
+Trains, buses, minivans, shuttles and private cars between Thailand's 77 provinces now live on their own site, [Thai Trips](https://thai-trips.pages.dev). The old `/trips/` address redirects there.
 
 ## How the route finding works
 

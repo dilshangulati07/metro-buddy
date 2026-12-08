@@ -6,7 +6,6 @@ import { buildGraph, findRoutes } from '../js/route.js';
 import { priceRoute, PASSENGERS } from '../js/fares.js';
 import { legDirection } from '../js/platforms.js';
 import { setLandmarks, resolveEnd, searchLandmarks, slug } from '../js/endpoints.js';
-import { plan, fmtTime } from '../trips/js/plan.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const data = JSON.parse(readFileSync(join(root, 'data', 'transit.json'), 'utf8'));
@@ -273,25 +272,6 @@ const toSiamMrt = findRoutes(graph, bwMrt, 'siam');
 check('Bang Wa BTS side starts on the Silom Line', toSiam.fastest.legs.find((l) => l.type === 'ride').line === 'silom');
 check('Bang Wa MRT side starts on the Blue Line', toSiamMrt.fastest.legs.find((l) => l.type === 'ride').line === 'blue');
 check('forcing a side does not walk across first', toSiamMrt.fastest.legs[0].type === 'ride');
-
-// --- Trips (trains and buses between provinces) -----------------------------
-console.log('\nTrips');
-const trips = JSON.parse(readFileSync(join(root, 'trips', 'data', 'trips.json'), 'utf8'));
-check('77 provinces', trips.provinces.length === 77);
-check('every province can be planned from Bangkok', trips.provinces.filter((p) => p.id !== 'bangkok').every((p) => plan(trips, 'bangkok', p.id)?.options.length > 0));
-const cm = plan(trips, 'bangkok', 'chiang-mai');
-check('Bangkok -> Chiang Mai has 5 direct trains', cm.options.filter((o) => o.kind === 'train').length === 5);
-const t9 = cm.options.find((o) => o.leg?.train.no === 9);
-check('train 9 leaves 18:40 and arrives 07:15 next day', t9 && fmtTime(t9.leg.dep) === '18:40' && fmtTime(t9.leg.arr) === '07:15' && t9.overnight);
-check('train 7 is a day train with seats only', cm.options.find((o) => o.leg?.train.no === 7)?.fares.every((f) => !f.cls.startsWith('sleep')));
-const sleeper9 = t9.fares.find((f) => f.cls === 'sleep2').amount;
-check('train 9 2nd-class sleeper estimate is near the real 938-1038', sleeper9 >= 850 && sleeper9 <= 1100, String(sleeper9));
-const pk = plan(trips, 'bangkok', 'phuket');
-check('Phuket is train to Surat Thani plus a bus', pk.options.some((o) => o.kind === 'train+bus' && o.leg.to === 'Surat Thani'));
-check('Phuket also has a bus from the Southern terminal', pk.options.some((o) => o.kind === 'bus' && o.terminal === 'south'));
-const kk = plan(trips, 'khon-kaen', 'udon-thani');
-check('Khon Kaen -> Udon boards at Khon Kaen, not Ban Phai', kk.options.filter((o) => o.leg).every((o) => o.leg.from === 'Khon Kaen'));
-check('far pairs with no direct link go via Bangkok', plan(trips, 'phuket', 'chiang-rai').options.some((o) => o.kind === 'via-bangkok'));
 
 // --- Data integrity -------------------------------------------------------
 console.log('\nData');
