@@ -921,7 +921,27 @@ function cafeCards(near) {
     </a></li>`).join('');
 }
 
+// Thai Trips ad: shown when a route starts or ends at a station where long-distance
+// trains or buses leave Bangkok (the bus terminals are a short ride from these)
+const GATEWAYS = {
+  'krung-thep-aphiwat': 'train', 'bang-sue': 'train', 'hua-lamphong': 'train', 'don-mueang': 'train',
+  'mo-chit': 'mochit', 'chatuchak-park': 'mochit', 'phahon-yothin': 'mochit', ekkamai: 'ekkamai',
+};
+function renderTripsAd() {
+  const box = $('#trips-ad');
+  const at = state.routes && [state.to, state.from].find((id) => GATEWAYS[id]);
+  if (!at) { box.hidden = true; return; }
+  const name = nameOf(resolveEnd(state.graph, at));
+  box.innerHTML = `
+    <span class="trips-ad__badge">${esc(t('tripsBadge'))}</span>
+    <svg class="trips-ad__logo" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#10352E"/><path d="M7 23h22" stroke="#FFD27A" stroke-width="2.4" stroke-linecap="round"/><circle cx="11" cy="23" r="3.2" fill="#F6B42C"/><circle cx="25" cy="23" r="3.2" fill="#E2466A"/><path d="M11 23c0-9 14-9 14 0" fill="none" stroke="#FFF" stroke-width="2" stroke-dasharray="2.4 2.6"/></svg>
+    <div><h2>${esc(t('tripsTitle', name))}</h2><p>${esc(t(GATEWAYS[at] === 'train' ? 'tripsTrain' : 'tripsBus'))}</p></div>
+    <a class="trips-ad__cta" href="https://thai-trips.pages.dev/#from=bangkok" rel="noopener">${esc(t('tripsCta'))}</a>`;
+  box.hidden = false;
+}
+
 function renderCafes() {
+  renderTripsAd();
   const section = $('#cafes');
   if (!state.cafes || !state.to || !state.routes) { section.hidden = true; return; }
   const end = endOf('to');

@@ -595,3 +595,13 @@ html[lang="th"] .fare__title { letter-spacing: 0; text-transform: none; font-siz
 .report__msg { margin: 0; min-height: 1.2em; color: #B3261E; font-size: 14px; }
 .report__actions { display: flex; justify-content: flex-end; gap: 8px; }
 @media (max-width: 560px) { .alert__body { padding-left: 14px; } }
+
+/* Thai Trips ad, in Thai Trips' own sunset colours */
+.trips-ad { position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 12px 18px; align-items: center; margin: 8px 0 20px; padding: 32px 22px 20px; border-radius: 20px; color: #fff; background: linear-gradient(120deg, #4E2F86, #D9416A 55%, #F69A38); }
+.trips-ad[hidden] { display: none; }
+.trips-ad__badge { position: absolute; top: 10px; left: 22px; font-size: .7rem; font-weight: 700; opacity: .85; }
+.trips-ad__logo { width: 48px; height: 48px; }
+.trips-ad h2 { font-size: 1.25rem; margin: 0 0 4px; color: #fff; }
+.trips-ad p { margin: 0; color: #FFE9D6; font-size: .95rem; }
+.trips-ad__cta { background: #fff; color: #10352E; font-weight: 700; text-decoration: none; padding: 12px 18px; border-radius: 12px; white-space: nowrap; }
+@media (max-width: 700px) { .trips-ad { grid-template-columns: auto 1fr; } .trips-ad__cta { grid-column: 1 / -1; text-align: center; } }
