@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const CHECKED_ON = '2026-11-10';
+const CHECKED_ON = '2026-12-08';
 
 // ---------------------------------------------------------------------------
 // Lines. minutesPerStop = average running time between adjacent stations
@@ -353,8 +353,8 @@ const fares = {
   summary_th: 'แต่ละผู้ให้บริการคิดค่าโดยสารแยกกัน ราคาต่อเที่ยวสำหรับบัตรผู้ใหญ่ นักเรียน และผู้สูงอายุ การเปลี่ยนไปสายของผู้ให้บริการอื่นต้องจ่ายค่าโดยสารใหม่',
   dailyCap: {
     amount: 40, lines: ['purple', 'red', 'red-light'],
-    note: 'With an EMV contactless card: 40 baht all-day cap on Purple + Red lines (30 baht for students). Reported; check before relying on it.',
-    note_th: 'ใช้บัตร EMV: สายสีม่วงและสีแดงจ่ายสูงสุด 40 บาทต่อวัน (นักศึกษา 30 บาท) เป็นข้อมูลจากรายงานข่าว โปรดตรวจสอบก่อนเดินทาง',
+    note: 'With an EMV contactless card: 40 baht all-day cap on Purple + Red lines (30 baht for students), extended until 31 Dec 2027.',
+    note_th: 'ใช้บัตร EMV: สายสีม่วงและสีแดงจ่ายสูงสุด 40 บาทต่อวัน (นักศึกษา 30 บาท) ขยายเวลาถึง 31 ธ.ค. 2570',
   },
   systems: {
     bts: {
@@ -442,9 +442,9 @@ const fares = {
   },
   upcoming: [
     {
-      en: 'Planned from 1 Jan 2027 (for all of 2027): one fare of 17-45 baht per journey across all eight lines (Green, Blue, Purple, Red, Yellow, Pink, Gold, Airport Rail Link), or a 40-baht day pass on the Red and Purple lines. Thai citizens register one EMV contactless card (bank card or Mangmoom EMV) in the Paotang app from 15 Dec 2026. Rabbit cards are not included. Foreign visitors keep paying standard fares. Not in effect yet.',
-      th: 'แผนเริ่ม 1 ม.ค. 2570 (ตลอดปี 2570): ค่าโดยสาร 17-45 บาทต่อเที่ยวทั้ง 8 สาย (เขียว น้ำเงิน ม่วง แดง เหลือง ชมพู ทอง แอร์พอร์ต เรล ลิงก์) หรือบัตรรายวัน 40 บาทสำหรับสายสีแดงและสีม่วง คนไทยลงทะเบียนบัตร EMV แบบแตะจ่าย 1 ใบ (บัตรธนาคารหรือบัตรแมงมุม EMV) ผ่านแอปเป๋าตังตั้งแต่ 15 ธ.ค. 2569 บัตรแรบบิทยังไม่ร่วมโครงการ ชาวต่างชาติจ่ายอัตราปกติ ยังไม่มีผลบังคับใช้',
-      sources: ['https://www.nationthailand.com/thailand/bangkok/40073942', 'https://www.nationthailand.com/news/general/40072034', 'https://www.nationthailand.com/news/general/40067115'],
+      en: 'Planned from 1 Jan 2027 (for all of 2027): one fare of 17-45 baht per journey across all eight lines (Green, Blue, Purple, Red, Yellow, Pink, Gold, Airport Rail Link), or a 40-baht day pass on the Red and Purple lines. Thai citizens register one EMV contactless card (bank card or Mangmoom EMV) in the Paotang app from 15 Dec 2026. Rabbit cards are not included. Foreign visitors keep paying standard fares. You pay the normal fare at the gate, and the difference goes back to your Paotang account within three days. Not in effect yet.',
+      th: 'แผนเริ่ม 1 ม.ค. 2570 (ตลอดปี 2570): ค่าโดยสาร 17-45 บาทต่อเที่ยวทั้ง 8 สาย (เขียว น้ำเงิน ม่วง แดง เหลือง ชมพู ทอง แอร์พอร์ต เรล ลิงก์) หรือบัตรรายวัน 40 บาทสำหรับสายสีแดงและสีม่วง คนไทยลงทะเบียนบัตร EMV แบบแตะจ่าย 1 ใบ (บัตรธนาคารหรือบัตรแมงมุม EMV) ผ่านแอปเป๋าตังตั้งแต่ 15 ธ.ค. 2569 บัตรแรบบิทยังไม่ร่วมโครงการ ชาวต่างชาติจ่ายอัตราปกติ จ่ายค่าโดยสารปกติที่ประตู แล้วรับเงินส่วนต่างคืนเข้าแอปเป๋าตังภายใน 3 วัน ยังไม่มีผลบังคับใช้',
+      sources: ['https://www.kaohooninternational.com/?p=595440', 'https://www.nationthailand.com/thailand/bangkok/40073942', 'https://www.nationthailand.com/news/general/40072034', 'https://www.nationthailand.com/news/general/40067115'],
     },
   ],
   notes: [
