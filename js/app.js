@@ -1,6 +1,7 @@
 // app.js - UI wiring for Metro Buddy.
 
-import { buildGraph, findRoutes } from './route.js';
+import { buildGraph, findRoutes, endsOf } from './route.js';
+import { loadLandmarks, resolveEnd, searchLandmarks, searchMap, spotId } from './endpoints.js';
 import { priceRoute, PASSENGERS } from './fares.js';
 import { legDirection, terminusOf, stationPlatforms } from './platforms.js';
 import { nearestPlaces } from './geo.js';
@@ -27,8 +28,11 @@ const state = {
   data: null,
   graph: null,
   checks: [],
-  from: null, // place id
+  from: null, // place id, "lm:<slug>" landmark or "pt:<lat,lng,name>" map spot
   to: null,
+  fromNode: null, // a station node the person picked (BTS or MRT side), or null = fastest
+  toNode: null,
+  choices: null, // station options shown under the result
   routes: null,
   tab: 'fastest',
   passenger: 'adult',
@@ -56,6 +60,8 @@ async function init() {
       fetch('/data/transit.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
       // Fares checked at ticket machines. Optional: an empty list if missing.
       fetch('/data/fare-checks.json').then((r) => (r.ok ? r.json() : { checks: [] })).catch(() => ({ checks: [] })),
+      // Malls, sights, hospitals... near stations. Optional: an empty list if missing.
+      loadLandmarks(),
     ]);
     state.data = data;
     state.checks = Array.isArray(checks.checks) ? checks.checks : [];
@@ -165,6 +171,7 @@ function buildIndex() {
   });
 }
 
+/** Stations first, then landmarks. Each hit: { id, place?, landmark? }. */
 function search(query) {
   const q = norm(query);
   if (!q) return [];
@@ -176,9 +183,31 @@ function search(query) {
     else if (item.terms.some((term) => term === q)) score = 75;
     else if (item.terms.some((term) => term.startsWith(q))) score = 60;
     else if (item.terms.some((term) => term.includes(q))) score = 40;
-    if (score) scored.push({ place: item.place, score: score - item.en.length / 100 });
+    if (score) scored.push({ id: item.place.id, place: item.place, score: score - item.en.length / 100 });
   }
-  return scored.sort((a, b) => b.score - a.score).slice(0, 8).map((s) => s.place);
+  for (const { landmark, score } of searchLandmarks(q, norm)) {
+    scored.push({ id: landmark.id, landmark, score });
+  }
+  return scored.sort((a, b) => b.score - a.score).slice(0, 8);
+}
+
+/** The resolved end ("from"/"to") with the station the person picked, if any. */
+function endOf(which) {
+  return resolveEnd(state.graph, state[which], state[`${which}Node`]);
+}
+
+/** Station place used for the map, cafés and station info for one end. */
+function endPlace(which) {
+  const end = state[which] && endOf(which);
+  return end ? end.place || null : null;
+}
+
+/** Short "near Asok · 3 min walk" text for a landmark search hit. */
+function nearText(landmark) {
+  const end = resolveEnd(state.graph, landmark.id);
+  if (!end || end.far) return t('noStationNear');
+  const first = end.options[0];
+  return t('nearStation', stationName(first.id), first.minutes);
 }
 
 function lineOf(id) { return state.graph.lines.get(id); }
@@ -243,31 +272,83 @@ document.addEventListener('click', (e) => {
 // ---------------------------------------------------------------------------
 // Combobox
 // ---------------------------------------------------------------------------
+const PIN = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18s5.5-5.2 5.5-9.3A5.5 5.5 0 004.5 8.7C4.5 12.8 10 18 10 18z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="8.6" r="2" fill="currentColor"/></svg>';
+const LENS = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12.5 12.5L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
 function wireCombo(which) {
   const input = $(`#${which}-input`);
   const list = $(`#${which}-list`);
   const clear = input.parentElement.querySelector('.combo__clear');
-  let options = [];
+  let options = []; // [{ id } | { map: true } | { spot }]
   let active = -1;
+  let mapToken = 0;
 
   const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); active = -1; input.removeAttribute('aria-activedescendant'); };
 
-  const renderList = () => {
-    options = search(input.value);
-    if (!input.value.trim()) { close(); return; }
-    list.innerHTML = options.length
-      ? options.map((p, i) => `
-        <li class="combo__opt" role="option" id="${which}-opt-${i}" data-place="${p.id}" aria-selected="${i === active}">
-          <span class="combo__opt-names"><span class="combo__opt-main">${esc(nameOf(p))}</span><span class="combo__opt-alt">${esc(altNameOf(p))}</span></span>
-          <span class="badges">${badgesHtml(p)}</span>
-        </li>`).join('')
-      : `<li class="combo__empty">${esc(t('noMatch'))}</li>`;
+  const optHtml = (o, i) => {
+    const sel = `aria-selected="${i === active}"`;
+    if (o.place) {
+      return `<li class="combo__opt" role="option" id="${which}-opt-${i}" data-i="${i}" ${sel}>
+          <span class="combo__opt-names"><span class="combo__opt-main">${esc(nameOf(o.place))}</span><span class="combo__opt-alt">${esc(altNameOf(o.place))}</span></span>
+          <span class="badges">${badgesHtml(o.place)}</span></li>`;
+    }
+    if (o.landmark) {
+      return `<li class="combo__opt combo__opt--poi" role="option" id="${which}-opt-${i}" data-i="${i}" ${sel}>
+          <span class="combo__icon">${PIN}</span>
+          <span class="combo__opt-names"><span class="combo__opt-main">${esc(nameOf(o.landmark))}</span><span class="combo__opt-alt">${esc(nearText(o.landmark))}</span></span></li>`;
+    }
+    if (o.spot) {
+      return `<li class="combo__opt combo__opt--poi" role="option" id="${which}-opt-${i}" data-i="${i}" ${sel}>
+          <span class="combo__icon">${PIN}</span>
+          <span class="combo__opt-names"><span class="combo__opt-main">${esc(o.spot.name)}</span><span class="combo__opt-alt">${esc(o.spot.near)}</span></span></li>`;
+    }
+    return `<li class="combo__opt combo__opt--map" role="option" id="${which}-opt-${i}" data-i="${i}" ${sel}>
+        <span class="combo__icon">${LENS}</span>
+        <span class="combo__opt-names"><span class="combo__opt-main">${esc(t('searchMap', input.value.trim()))}</span><span class="combo__opt-alt">${esc(t('searchMapHint'))}</span></span></li>`;
+  };
+
+  const paint = (emptyText) => {
+    list.innerHTML = options.length ? options.map(optHtml).join('') : `<li class="combo__empty">${esc(emptyText || t('noMatch'))}</li>`;
     list.hidden = false;
     input.setAttribute('aria-expanded', 'true');
   };
 
-  const choose = (placeId) => {
-    setEnd(which, placeId, true);
+  const renderList = () => {
+    const q = input.value.trim();
+    if (!q) { close(); return; }
+    options = search(q);
+    if (q.length >= 3) options.push({ map: true });
+    paint();
+  };
+
+  // Ask OpenStreetMap for the typed text (one request per click, never per key).
+  const runMapSearch = async () => {
+    const q = input.value.trim();
+    const token = ++mapToken;
+    list.innerHTML = `<li class="combo__empty">${esc(t('searchingMap'))}</li>`;
+    try {
+      const hits = await searchMap(q, getLang());
+      if (token !== mapToken) return;
+      options = hits.map((h) => {
+        const id = spotId(h.lat, h.lng, h.name);
+        const end = resolveEnd(state.graph, id);
+        const near = end && !end.far ? t('nearStation', stationName(end.options[0].id), end.options[0].minutes) : t('noStationNear');
+        return { spot: { id, name: h.name, near: h.detail ? `${near} · ${h.detail}` : near, far: !end || end.far } };
+      });
+      active = -1;
+      paint(t('mapNoResults'));
+      track('map_search', q.slice(0, 40));
+    } catch {
+      if (token === mapToken) { options = []; paint(t('mapFailed')); }
+    }
+  };
+
+  const choose = (o) => {
+    if (!o) return;
+    if (o.map) { runMapSearch(); return; }
+    const id = o.id || o.spot?.id;
+    if (o.spot?.far) { $('#planner-status').textContent = t('noStationNearLong', o.spot.name); close(); return; }
+    setEnd(which, id, true);
     close();
     if (state.from && state.to) planRoute();
     else if (which === 'from') $('#to-input').focus();
@@ -275,7 +356,8 @@ function wireCombo(which) {
 
   input.addEventListener('input', () => {
     active = -1;
-    if (state[which]) { state[which] = null; state.map.setEnds(state.from, state.to); }
+    mapToken += 1;
+    if (state[which]) { state[which] = null; state[`${which}Node`] = null; state.map.setEnds(endPlace('from'), endPlace('to')); }
     clear.hidden = !input.value;
     renderList();
   });
@@ -292,7 +374,7 @@ function wireCombo(which) {
     } else if (e.key === 'Enter') {
       if (!list.hidden && options.length) {
         e.preventDefault();
-        choose(options[Math.max(active, 0)].id);
+        choose(options[Math.max(active, 0)]);
       }
     } else if (e.key === 'Escape') {
       close();
@@ -301,32 +383,34 @@ function wireCombo(which) {
   list.addEventListener('mousedown', (e) => e.preventDefault()); // keep focus
   list.addEventListener('click', (e) => {
     const opt = e.target.closest('.combo__opt');
-    if (opt) choose(opt.dataset.place);
+    if (opt) choose(options[+opt.dataset.i]);
   });
-  input.addEventListener('blur', () => setTimeout(close, 120));
+  input.addEventListener('blur', () => setTimeout(close, 150));
   clear.addEventListener('click', () => {
     input.value = '';
     clear.hidden = true;
     state[which] = null;
-    state.map.setEnds(state.from, state.to);
+    state[`${which}Node`] = null;
+    state.map.setEnds(endPlace('from'), endPlace('to'));
     input.focus();
   });
 }
 
-/** Set From or To. `remember` adds the station to the quick chips. */
-function setEnd(which, placeId, remember = false) {
-  if (!state.graph.places.has(placeId)) return;
-  state[which] = placeId;
-  if (remember) { store.addRecentStation(placeId); renderQuick(); }
+/** Set From or To (a station place, landmark or map spot). `remember` adds stations to the quick chips. */
+function setEnd(which, id, remember = false) {
+  if (!id || !resolveEnd(state.graph, id)) return;
+  if (state[which] !== id) state[`${which}Node`] = null;
+  state[which] = id;
+  if (remember && state.graph.places.has(id)) { store.addRecentStation(id); renderQuick(); }
   syncInputs();
-  state.map.setEnds(state.from, state.to);
+  state.map.setEnds(endPlace('from'), endPlace('to'));
 }
 
 function syncInputs() {
   for (const which of ['from', 'to']) {
     const input = $(`#${which}-input`);
-    const place = state[which] && state.graph.places.get(state[which]);
-    if (place) input.value = nameOf(place);
+    const end = state[which] && endOf(which);
+    if (end) input.value = nameOf(end);
     input.parentElement.querySelector('.combo__clear').hidden = !input.value;
   }
 }
@@ -387,7 +471,10 @@ function wirePlanner() {
       (pos) => {
         const point = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         const [best] = nearestPlaces(point, state.graph.places, state.graph.stations, 1);
-        setEnd('from', best.place.id, true);
+        // Within walking distance: start from where you are (the walk is counted).
+        const here = spotId(point.lat, point.lng, t('myLocation'));
+        const end = resolveEnd(state.graph, here);
+        setEnd('from', end && !end.far ? here : best.place.id, !(end && !end.far));
         status.textContent = t('locFound', nameOf(best.place), t('km', best.km * 1000));
         if (state.to) planRoute(); else $('#to-input').focus();
       },
@@ -429,11 +516,12 @@ function wirePlanner() {
 
 function swapEnds() {
   [state.from, state.to] = [state.to, state.from];
+  [state.fromNode, state.toNode] = [state.toNode, state.fromNode];
   const a = $('#from-input').value;
   $('#from-input').value = $('#to-input').value;
   $('#to-input').value = a;
   syncInputs();
-  state.map.setEnds(state.from, state.to);
+  state.map.setEnds(endPlace('from'), endPlace('to'));
   if (state.from && state.to) planRoute();
 }
 
@@ -443,22 +531,56 @@ function planRoute({ fromHash = false } = {}) {
     status.textContent = t('pickBoth');
     return;
   }
-  const res = findRoutes(state.graph, state.from, state.to);
+  const from = endOf('from');
+  const to = endOf('to');
+  for (const end of [from, to]) {
+    if (end && end.far) { status.textContent = t('noStationNearLong', nameOf(end)); return; }
+  }
+  const res = findRoutes(state.graph, from, to);
   if (!res) { status.textContent = t('noRoute'); return; }
-  if (res.same) { status.textContent = t('samePlace'); return; }
+  if (res.same || (from.place && from.place === to.place && from.kind === 'place' && to.kind === 'place')) { status.textContent = t('samePlace'); return; }
   status.textContent = '';
   state.routes = res;
   state.tab = 'fastest';
+  state.choices = stationChoices(from, to);
   store.addRecent(state.from, state.to);
   track('route', `${state.from}>${state.to}`);
-  const hash = `#from=${state.from}&to=${state.to}`;
+  const hash = routeHash();
   if (location.hash !== hash) history.replaceState(null, '', hash);
+  state.map.setEnds(endPlace('from'), endPlace('to'));
   renderResult();
   renderSaved();
   renderCafes();
   // Highlight the route on the map straight away (without scrolling the page to it).
   requestAnimationFrame(() => state.map.focusRoute(currentRoute().legs, { animate: false }));
   if (!fromHash || window.innerWidth < 960) $('#result').scrollIntoView({ block: 'start' });
+}
+
+function routeHash() {
+  const enc = (v) => encodeURIComponent(v).replace(/%3A/g, ':').replace(/%2C/g, ',');
+  let h = `#from=${enc(state.from)}&to=${enc(state.to)}`;
+  if (state.fromNode) h += `&fn=${state.fromNode}`;
+  if (state.toNode) h += `&tn=${state.toNode}`;
+  return h;
+}
+
+/**
+ * The stations a person could start or finish at, with the trip time from
+ * each: both sides of an interchange (BTS Bang Wa / MRT Bang Wa), or the
+ * stations around a landmark. Only shown when there is a real choice.
+ */
+function stationChoices(from, to) {
+  const build = (which, end, other) => {
+    const all = resolveEnd(state.graph, state[which]); // ignore the current pick
+    const opts = all.options.slice(0, 4);
+    if (opts.length < 2) return null;
+    return opts.map((o) => {
+      const forced = resolveEnd(state.graph, state[which], o.id);
+      const r = which === 'from' ? findRoutes(state.graph, forced, other) : findRoutes(state.graph, other, forced);
+      return { node: o.id, walk: o.minutes, minutes: r && !r.same && r.fastest ? r.fastest.minutes : null };
+    }).filter((o) => o.minutes != null);
+  };
+  return { from: build('from', from, to), to: build('to', to, from) };
 }
 
 // ---------------------------------------------------------------------------
@@ -485,8 +607,8 @@ function renderResult() {
   const inner = $('#result-inner');
   const route = currentRoute();
   const fare = priceRoute(state.data, state.graph, route.legs, state.checks);
-  const from = state.graph.places.get(state.from);
-  const to = state.graph.places.get(state.to);
+  const from = endOf('from');
+  const to = endOf('to');
   const total = fare.totals[state.passenger];
   state.map.showRoute(route.legs);
 
@@ -513,6 +635,7 @@ function renderResult() {
         ${stat(t('changesLabel'), String(route.changes))}
       </div>
       ${tabs}
+      ${choicesHtml(route)}
     </div>
     <article class="card card--main journey">
       <ol class="tl">${timeline(route, from, to)}</ol>
@@ -536,13 +659,19 @@ function renderResult() {
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5l5-2 5 2 5-2v12l-5 2-5-2-5 2z M7.5 3v12 M12.5 5v12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
           ${esc(t('showOnMap'))}
         </button>
-        <a class="btn" href="#station=${to.id}" style="grid-column:1 / -1">${esc(t('stationInfo'))}: ${esc(nameOf(to))}</a>
+        <a class="btn" href="#station=${endsOf(route).alight ? stationOf(endsOf(route).alight).place : to.place}" style="grid-column:1 / -1">${esc(t('stationInfo'))}: ${esc(stationName(endsOf(route).alight))}</a>
         <button type="button" class="btn btn--quiet" data-act="report" style="grid-column:1 / -1">${esc(t('report'))}</button>
       </div>
     </div>`;
 
   section.hidden = false;
   $('#empty-state').hidden = true;
+  $$('[data-pick]', inner).forEach((b) => b.addEventListener('click', () => {
+    const [which, node] = b.dataset.pick.split('|');
+    state[`${which}Node`] = node || null;
+    track('pick_station', node || 'auto');
+    planRoute({ fromHash: true });
+  }));
   $$('[data-tab]', inner).forEach((b) => b.addEventListener('click', () => {
     state.tab = b.dataset.tab;
     renderResult();
@@ -566,7 +695,7 @@ function renderResult() {
     onDone: toast,
   }));
   $('[data-act="share"]', inner).addEventListener('click', async () => {
-    const url = `${location.origin}${location.pathname}#from=${state.from}&to=${state.to}`;
+    const url = `${location.origin}${location.pathname}${routeHash()}`;
     track('share', `${state.from}>${state.to}`);
     try { await navigator.clipboard.writeText(url); toast(t('copied')); } catch { prompt('', url); }
   });
@@ -574,6 +703,32 @@ function renderResult() {
     $('#network').scrollIntoView();
     requestAnimationFrame(() => state.map.focusRoute(route.legs));
   });
+}
+
+/** "Start at" / "Finish at" chips: every station option with its trip time. */
+function choicesHtml(route) {
+  if (!state.choices) return '';
+  const { board, alight } = endsOf(route);
+  const used = { from: board, to: alight };
+  const rows = ['from', 'to'].map((which) => {
+    const opts = state.choices[which];
+    if (!opts || opts.length < 2) return '';
+    const best = Math.min(...opts.map((o) => o.minutes));
+    const chips = opts.map((o) => {
+      const st = stationOf(o.node);
+      const line = lineOf(st.line);
+      const on = o.node === used[which];
+      const extra = o.walk ? ` · ${t('walkMin', o.walk)}` : '';
+      return `<button type="button" class="pick" data-pick="${which}|${o.node}" aria-pressed="${on}">
+        <span class="badge" style="background:${line.color};color:${line.text}">${esc(st.code)}</span>
+        <span class="pick__name">${esc(labelOf(line))} · ${esc(nameOf(st))}</span>
+        <span class="pick__min">${esc(t('min', o.minutes))}${o.minutes === best ? ` · ${esc(t('quickest'))}` : ''}${esc(extra)}</span>
+      </button>`;
+    }).join('');
+    const auto = state[`${which}Node`] ? `<button type="button" class="pick pick--auto" data-pick="${which}|">${esc(t('autoPick'))}</button>` : '';
+    return `<div class="picks"><p class="picks__label">${esc(t(which === 'from' ? 'pickStart' : 'pickFinish'))}</p><div class="picks__row">${chips}${auto}</div></div>`;
+  }).join('');
+  return rows ? `<div class="picks-wrap">${rows}</div>` : '';
 }
 
 function stat(label, value) {
@@ -621,6 +776,7 @@ function timeline(route, from, to) {
     <div class="tl__rail"><span class="tl__node"></span></div>
     <div class="tl__body"><div class="tl__kicker">${esc(t('from'))}</div>
       <div class="tl__name">${esc(nameOf(from))}</div><div class="tl__alt">${esc(altNameOf(from))}</div>
+      ${route.access.from ? `<div class="tl__sub">${esc(t('walkFromPoi', stationName(endsOf(route).board), route.access.from))}</div>` : ''}
       ${leadWalk.map((w) => `<div class="tl__sub">${esc(t('startWalk', stationName(w.to), w.minutes))}${w.note ? ` · ${esc(w.note)}` : ''}</div>`).join('')}
     </div></li>`);
   if (leadWalk.length) out.push(walkItem());
@@ -682,6 +838,7 @@ function timeline(route, from, to) {
     <div class="tl__body"><div class="tl__kicker">${esc(t('arrive'))}</div>
       <div class="tl__name">${esc(nameOf(to))}</div><div class="tl__alt">${esc(altNameOf(to))}</div>
       ${tailWalk.map((w) => `<div class="tl__sub">${esc(t('walkTo', stationName(w.to), w.minutes))}</div>`).join('')}
+      ${route.access.to ? `<div class="tl__sub">${esc(t('walkToPoi', stationName(endsOf(route).alight), route.access.to))}</div>` : ''}
     </div></li>`);
   return out.join('');
 }
@@ -767,8 +924,9 @@ function cafeCards(near) {
 function renderCafes() {
   const section = $('#cafes');
   if (!state.cafes || !state.to || !state.routes) { section.hidden = true; return; }
-  const near = cafesNear(state.cafes, placePoints(state.to));
-  $('#cafes-title').textContent = `${t('nearDest')}: ${nameOf(state.graph.places.get(state.to))}`;
+  const end = endOf('to');
+  const near = cafesNear(state.cafes, end.kind === 'place' ? placePoints(end.place) : [end]);
+  $('#cafes-title').textContent = `${t('nearDest')}: ${nameOf(end)}`;
   $('#cafe-list').innerHTML = near.length ? cafeCards(near) : `<li class="muted">${esc(t('noCafes'))}</li>`;
   section.hidden = false;
 }
@@ -777,8 +935,8 @@ function renderCafes() {
 // Saved trips, recent stations, examples
 // ---------------------------------------------------------------------------
 function routeLabel(r) {
-  const a = state.graph.places.get(r.from);
-  const b = state.graph.places.get(r.to);
+  const a = resolveEnd(state.graph, r.from);
+  const b = resolveEnd(state.graph, r.to);
   return a && b ? { a: nameOf(a), b: nameOf(b) } : null;
 }
 
@@ -1008,6 +1166,7 @@ function go(hash) {
 function resolvePlace(value) {
   if (!value) return null;
   if (state.graph.places.has(value)) return value;
+  if (/^(lm|pt):/.test(value)) return resolveEnd(state.graph, value) ? value : null;
   const st = state.graph.stations.get(value.toUpperCase());
   return st ? st.place : null;
 }
@@ -1035,6 +1194,8 @@ function readHash() {
     const to = resolvePlace(params.get('to'));
     if (from) setEnd('from', from);
     if (to) setEnd('to', to);
+    state.fromNode = params.get('fn') || null;
+    state.toNode = params.get('tn') || null;
     if (from && to) planRoute({ fromHash: true });
     return;
   }

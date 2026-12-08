@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { buildGraph, findRoutes } from '../js/route.js';
 import { priceRoute, PASSENGERS } from '../js/fares.js';
 import { legDirection } from '../js/platforms.js';
+import { setLandmarks, resolveEnd, searchLandmarks, slug } from '../js/endpoints.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const data = JSON.parse(readFileSync(join(root, 'data', 'transit.json'), 'utf8'));
@@ -240,6 +241,37 @@ for (const s of data.stations) {
 }
 console.log(`  ${withPlatforms.length} of ${data.stations.length} station nodes have confirmed platform numbers`);
 for (const [line, c] of Object.entries(byLine)) console.log(`    ${line.padEnd(10)} ${c.confirmed}/${c.total}`);
+
+// --- Landmarks and station choice ------------------------------------------
+console.log('\nLandmarks');
+const lmData = JSON.parse(readFileSync(join(root, 'data', 'landmarks.json'), 'utf8'));
+const lms = setLandmarks(lmData);
+check('landmarks load', lms.length > 150, String(lms.length));
+check('landmark ids are unique', new Set(lms.map((l) => l.id)).size === lms.length);
+check('every landmark is in Bangkok', lms.every((l) => l.lat > 13.5 && l.lat < 14.1 && l.lng > 100.3 && l.lng < 100.95));
+const norm = (s) => String(s).toLowerCase().normalize('NFKC').replace(/[\s\-–.'’()]/g, '');
+check('search "terminal 21" finds the mall', searchLandmarks(norm('terminal 21'), norm)[0]?.landmark.id === 'lm:terminal-21');
+check('search Thai "เทอร์มินอล" finds it too', searchLandmarks(norm('เทอร์มินอล'), norm)[0]?.landmark.id === 'lm:terminal-21');
+const t21 = resolveEnd(graph, 'lm:terminal-21');
+check('Terminal 21 is nearest to Asok / Sukhumvit', ['E4', 'BL22'].includes(t21.options[0].id), t21.options[0].id);
+check('Terminal 21 walk is short', t21.options[0].minutes <= 3, String(t21.options[0].minutes));
+const r21 = findRoutes(graph, t21, 'chatuchak-park');
+check('Terminal 21 -> Chatuchak Park routes', r21?.fastest && r21.fastest.access.from >= 1);
+check('walk is counted in the total', r21.fastest.minutes >= r21.fastest.access.from + 10);
+const wp = resolveEnd(graph, 'lm:wat-pho');
+const rwp = findRoutes(graph, 'siam', wp);
+check('Siam -> Wat Pho ends with a walk from Sanam Chai', rwp?.fastest && rwp.fastest.access.to >= 1);
+const far = resolveEnd(graph, 'pt:13.95,100.80,Far away');
+check('a spot far from any station says so', far.far === true);
+
+console.log('\nStation choice');
+const bwBts = resolveEnd(graph, 'bang-wa', 'S12');
+const bwMrt = resolveEnd(graph, 'bang-wa', 'BL34');
+const toSiam = findRoutes(graph, bwBts, 'siam');
+const toSiamMrt = findRoutes(graph, bwMrt, 'siam');
+check('Bang Wa BTS side starts on the Silom Line', toSiam.fastest.legs.find((l) => l.type === 'ride').line === 'silom');
+check('Bang Wa MRT side starts on the Blue Line', toSiamMrt.fastest.legs.find((l) => l.type === 'ride').line === 'blue');
+check('forcing a side does not walk across first', toSiamMrt.fastest.legs[0].type === 'ride');
 
 // --- Data integrity -------------------------------------------------------
 console.log('\nData');

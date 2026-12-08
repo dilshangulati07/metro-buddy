@@ -190,6 +190,9 @@ html[lang="th"] .od__label { letter-spacing: 0; font-size: 13px; }
 .combo__opt-names { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .combo__opt-main { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .combo__opt-alt { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.combo__icon { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--page); color: var(--ink-2); }
+.combo__icon svg { width: 17px; height: 17px; }
+.combo__opt--map .combo__opt-main { color: var(--accent-text); }
 .combo__empty { padding: 12px; color: var(--muted); font-size: 14.5px; }
 
 .swap {
@@ -311,6 +314,22 @@ html[lang="th"] .sstat__label { letter-spacing: 0; text-transform: none; font-si
 }
 .tab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 
+/* Station choice: start / finish at the BTS or MRT side, or another station near a landmark */
+.picks-wrap { margin-top: 12px; border-top: 1px solid var(--rule); padding-top: 10px; display: grid; gap: 10px; }
+.picks__label { margin: 0 0 6px; font-size: 12.5px; font-weight: 750; color: var(--muted); }
+.picks__row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.pick {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: center; text-align: left;
+  border: 1.5px solid var(--rule); background: var(--paper); border-radius: var(--r-sm); padding: 8px 12px; min-height: 48px;
+  cursor: pointer; flex: none; max-width: 260px; font: inherit; color: var(--ink);
+}
+.pick .badge { grid-row: 1 / span 2; }
+.pick__name { font-weight: 700; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pick__min { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.pick[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.pick--auto { display: inline-flex; align-items: center; font-weight: 700; font-size: 13.5px; color: var(--accent-text); }
+.pick:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
 /* Timeline */
 .journey { padding: 8px 14px 10px; }
 .tl { list-style: none; margin: 0; padding: 0; }
@@ -402,7 +421,7 @@ html[lang="th"] .fare__title { letter-spacing: 0; text-transform: none; font-siz
   .summary__route { font-size: 20px; }
   .summary__stats { margin-top: 0; border-top: 0; padding-top: 0; grid-template-columns: repeat(3, auto); column-gap: 0; }
   .sstat { padding: 0 18px; }
-  .summary .tabs { grid-column: 1 / -1; }
+  .summary .tabs, .summary .picks-wrap { grid-column: 1 / -1; }
   .journey { padding: 12px 20px 14px; }
   .side { position: sticky; top: calc(var(--topbar-h) + 120px); }
 }

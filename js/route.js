@@ -104,13 +104,14 @@ function edgesFrom(graph, nodeId, ctx) {
   const out = [];
 
   if (nodeId === START) {
-    for (const id of ctx.fromNodes) {
-      // Board directly at the origin place.
-      out.push({ to: id, minutes: lineWait(graph, id), kind: 'board' });
+    for (const [id, access] of ctx.fromNodes) {
+      // Board directly at the origin (after walking there from a landmark, if any).
+      out.push({ to: id, minutes: access + lineWait(graph, id), kind: 'board', access });
+      if (ctx.strictFrom) continue;
       // Or walk to a nearby station first (e.g. Asok -> MRT Sukhumvit).
       for (const e of graph.adjacency.get(id)) {
         if (e.kind === 'transfer' && !ctx.fromNodes.has(e.to)) {
-          out.push({ to: e.to, minutes: e.walk + lineWait(graph, e.to), kind: 'walk-start', walk: e.walk, from: id, note: e.note });
+          out.push({ to: e.to, minutes: access + e.walk + lineWait(graph, e.to), kind: 'walk-start', walk: e.walk, from: id, note: e.note, access });
         }
       }
     }
@@ -125,13 +126,14 @@ function edgesFrom(graph, nodeId, ctx) {
       out.push({ ...e, minutes: e.walk + lineWait(graph, e.to) });
       // If that other node is the destination we can simply walk out to
       // the street there, no waiting for a train.
-      if (ctx.toNodes.has(e.to) && !ctx.toNodes.has(nodeId)) {
-        out.push({ to: END, minutes: e.walk, kind: 'walk-end', walk: e.walk, from: nodeId, arrive: e.to, note: e.note });
+      if (!ctx.strictTo && ctx.toNodes.has(e.to) && !ctx.toNodes.has(nodeId)) {
+        const access = ctx.toNodes.get(e.to);
+        out.push({ to: END, minutes: e.walk + access, kind: 'walk-end', walk: e.walk, from: nodeId, arrive: e.to, note: e.note, access });
       }
     }
   }
-  // Arrived: any node of the destination place connects to END for free.
-  if (ctx.toNodes.has(nodeId)) out.push({ to: END, minutes: 0, kind: 'arrive' });
+  // Arrived: any node of the destination connects to END (plus the walk on to a landmark).
+  if (ctx.toNodes.has(nodeId)) out.push({ to: END, minutes: ctx.toNodes.get(nodeId), kind: 'arrive', access: ctx.toNodes.get(nodeId) });
   return out;
 }
 
@@ -157,8 +159,11 @@ function lineWait(graph, stationId) {
  *   'fastest' -> cost = minutes
  *   'fewest'  -> cost = minutes + CHANGE_PENALTY for each change of line
  */
-export function dijkstra(graph, fromNodes, toNodes, mode = 'fastest') {
-  const ctx = { fromNodes: new Set(fromNodes), toNodes: new Set(toNodes) };
+export function dijkstra(graph, fromNodes, toNodes, mode = 'fastest', opts = {}) {
+  // fromNodes / toNodes: a list of station ids, or a Map of id -> minutes of
+  // walking between that station and the real start/end (a landmark).
+  const asMap = (x) => (x instanceof Map ? x : new Map([...x].map((id) => [id, 0])));
+  const ctx = { fromNodes: asMap(fromNodes), toNodes: asMap(toNodes), strictFrom: !!opts.strictFrom, strictTo: !!opts.strictTo };
   const best = new Map([[START, 0]]); // step 1
   const cameBy = new Map(); // node -> { prev, edge }
   const settled = new Set();
@@ -203,10 +208,10 @@ export function edgesToLegs(graph, edges) {
   let pendingWait = 0;
   for (const e of edges) {
     if (e.kind === 'board') {
-      pendingWait = e.minutes;
+      pendingWait = e.minutes - (e.access || 0);
     } else if (e.kind === 'walk-start') {
       legs.push({ type: 'walk', from: e.from, to: e.to, minutes: e.walk, note: e.note, change: false });
-      pendingWait = e.minutes - e.walk;
+      pendingWait = e.minutes - e.walk - (e.access || 0);
     } else if (e.kind === 'ride') {
       const last = legs[legs.length - 1];
       if (last && last.type === 'ride' && last.line === e.line) {
@@ -235,8 +240,8 @@ export function edgesToLegs(graph, edges) {
 }
 
 /** Summarise a list of legs: totals used by the UI and tests. */
-export function summarise(graph, legs) {
-  let minutes = 0;
+export function summarise(graph, legs, access = { from: 0, to: 0 }) {
+  let minutes = access.from + access.to;
   let stops = 0;
   let changes = 0;
   for (const leg of legs) {
@@ -255,29 +260,61 @@ export function summarise(graph, legs) {
     stops,
     changes,
     lines: rides.map((l) => l.line),
+    access,
     // A stable key so we can tell whether two routes are really the same.
     key: rides.map((l) => `${l.line}:${l.stations[0]}>${l.stations[l.stations.length - 1]}`).join('|'),
   };
 }
 
+/** Minutes of walking to/from a landmark at the start and end of a raw edge list. */
+function accessOf(edges) {
+  const first = edges[0];
+  const last = edges[edges.length - 1];
+  return { from: first?.access || 0, to: last?.access || 0 };
+}
+
+function route(graph, from, to, mode) {
+  const edges = dijkstra(graph, from.nodes, to.nodes, mode, { strictFrom: from.strict, strictTo: to.strict });
+  return edges ? summarise(graph, edgesToLegs(graph, edges), accessOf(edges)) : null;
+}
+
+/** A place id ("siam") or an end object { id, nodes: Map|[], strict }. */
+function toEnd(graph, end) {
+  if (typeof end !== 'string') return end;
+  const place = graph.places.get(end);
+  return place ? { id: place.id, nodes: place.stations, strict: false } : null;
+}
+
 /**
- * Main entry: route between two places (ids like "mo-chit", "siam").
- * Returns { fastest, fewest } where `fewest` is null when it is the same
- * route as `fastest`. Returns null if either place is unknown or no route.
+ * Main entry: route between two places (ids like "mo-chit", "siam"), or two
+ * ends built by the app (a landmark near several stations, or one chosen
+ * station). Returns { fastest, fewest } where `fewest` is null when it is the
+ * same route as `fastest`. Returns null if either end is unknown or no route.
  */
-export function findRoutes(graph, fromPlaceId, toPlaceId) {
-  const from = graph.places.get(fromPlaceId);
-  const to = graph.places.get(toPlaceId);
+export function findRoutes(graph, fromEnd, toEnd_) {
+  const from = toEnd(graph, fromEnd);
+  const to = toEnd(graph, toEnd_);
   if (!from || !to) return null;
   if (from.id === to.id) return { same: true, fastest: null, fewest: null };
 
-  const fastestEdges = dijkstra(graph, from.stations, to.stations, 'fastest');
-  if (!fastestEdges) return null;
-  const fastest = summarise(graph, edgesToLegs(graph, fastestEdges));
-
-  const fewestEdges = dijkstra(graph, from.stations, to.stations, 'fewest');
-  const fewest = fewestEdges ? summarise(graph, edgesToLegs(graph, fewestEdges)) : null;
+  const fastest = route(graph, from, to, 'fastest');
+  if (!fastest) return null;
+  const fewest = route(graph, from, to, 'fewest');
 
   const different = fewest && fewest.key !== fastest.key && fewest.changes < fastest.changes;
   return { same: false, fastest, fewest: different ? fewest : null };
+}
+
+/** The station ids where a summarised route boards first and leaves last. */
+export function endsOf(route) {
+  const rides = route.legs.filter((l) => l.type === 'ride');
+  const walks = route.legs;
+  const firstRide = rides[0];
+  const lastRide = rides[rides.length - 1];
+  const leadWalk = walks[0]?.type === 'walk' ? walks[0] : null;
+  const tailWalk = walks[walks.length - 1]?.type === 'walk' ? walks[walks.length - 1] : null;
+  return {
+    board: leadWalk ? leadWalk.from : firstRide.stations[0],
+    alight: tailWalk ? tailWalk.to : lastRide.stations[lastRide.stations.length - 1],
+  };
 }

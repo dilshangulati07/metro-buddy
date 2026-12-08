@@ -22,6 +22,8 @@ It's built with plain HTML, CSS and JavaScript: no framework and no build step. 
 ## Features
 
 - **Station search in English or Thai.** It accepts common spellings ("Asoke", "Thonglor") and station codes ("E4", "BL22"), and can find the station nearest to you with browser geolocation.
+- **Search places, not just stations.** Type a mall, sight, hospital, university, park or embassy ("Terminal 21", "Wat Pho", "Bumrungrad") and it picks the station that gives the quickest whole trip, including the walk. For anything else (a condo, a shop, an address), "Search the map" looks it up on OpenStreetMap.
+- **Choose your side at shared stations.** At places like Bang Wa (BTS and MRT) you can start or finish on either line, with the trip time for each, instead of only the automatic pick.
 - **Fastest route, plus a fewest-changes route** when that one is different.
 - **Timeline like a transit app.** Line pills in the official colours, each stop, and the platform and direction for every ride and change ("Change at Phaya Thai: go to Platforms 1, 2 · towards Suvarnabhumi").
 - **Fares for adults, students and seniors,** split by operator, with a clear label on each: *Official fare*, *Checked at station*, or *about X THB* for estimates.
@@ -69,6 +71,7 @@ Platform numbers follow the same rule. They're used only where a source confirms
 - **Fares:** official fare tables and notices from BTS (station-to-station PDFs, effective 1 Nov 2025), the Royal Gazette (MRT Blue and Purple, effective 3 Jul 2026), EBM (MRT Yellow) and SRTET (SRT Red lines). The estimates for the Gold Line, Pink Line and Airport Rail Link come from news and travel sources, which are named in the data and marked as estimates. Every source is listed with a link in `data/transit.json`.
 - **Platforms:** station layouts from Wikipedia, in English and Thai, checked against the network. Each station records the exact article revisions it came from (see `tools/platform-research/`).
 - **Stations and coordinates:** compiled for this project. Coordinates are approximate.
+- **Places (landmarks):** names and locations from [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the ODbL, in `data/landmarks.json`. The live map search uses OpenStreetMap's Nominatim service.
 - **Cafés:** [Kafé Bangkok](https://kafe-bangkok.pages.dev) ([source](https://github.com/dilshangulati07/kafe-bangkok)).
 - **Hero photo:** [BTS SkyTrain](https://commons.wikimedia.org/wiki/File:BTS_SKY_TRAIN_(8).jpg) by PEAK99, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), via Wikimedia Commons. Cropped and resized to WebP and JPEG by `tools/optimize-hero.py`. The files in `images/` are under the same licence.
 - Line names and colours belong to their operators. This is an independent project, not affiliated with BTS, BEM, MRTA, EBM, SRT or the Airport Rail Link.
