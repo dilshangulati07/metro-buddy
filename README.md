@@ -29,7 +29,7 @@ It's built with plain HTML, CSS and JavaScript: no framework and no build step. 
 - **Fares for adults, students and seniors,** split by operator, with a clear label on each: *Official fare*, *Checked at station*, or *about X THB* for estimates.
 - **Network map** drawn in SVG. Tap a station to set it as From or To, zoom with pinch, ctrl+scroll or the buttons, and see the route highlighted.
 - **Station pages** with platforms, lines, interchanges, exits, nearby cafés and a Google Maps link.
-- **Cafés near your destination,** within 800 m, from my other project [Kafé Thailand](https://kafe-bangkok.pages.dev).
+- **Cafés near your destination,** within 800 m, from my other project [Kafé Thailand](https://kafe-thailand.pages.dev).
 - **Shareable links** (`#from=mo-chit&to=siam`, or codes: `#from=N8&to=CEN`), a one-tap return trip, and recent and saved routes stored in the browser.
 - **Service alerts.** Delays and closures posted from my admin dashboard show at the top of the site within a minute, and on every route and station page they affect, in English and Thai.
 - **Report a problem.** Riders can report a wrong fare, platform or exit from any route or station; a confirmed fare report becomes a checked fare in `data/fare-checks.json`.
@@ -77,7 +77,7 @@ Platform numbers follow the same rule. They're used only where a source confirms
 - **Stations and coordinates:** compiled for this project. Coordinates are approximate.
 - **Trips:** SRT train times from [rail-thailand.pages.dev](https://rail-thailand.pages.dev/trains) (the official timetable, updated 6 Jan 2026); Bangkok-Chiang Mai fares from [train36](https://www.train36.com/bangkok-to-chiang-mai-train.html); bus fares and terminals from Transport Co. (BKS) notices. Road distances are approximate.
 - **Places (landmarks):** names and locations from [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the ODbL, in `data/landmarks.json`. The live map search uses OpenStreetMap's Nominatim service.
-- **Cafés:** [Kafé Thailand](https://kafe-bangkok.pages.dev) ([source](https://github.com/dilshangulati07/kafe-bangkok)).
+- **Cafés:** [Kafé Thailand](https://kafe-thailand.pages.dev) ([source](https://github.com/dilshangulati07/kafe-bangkok)).
 - **Hero photo:** [BTS SkyTrain](https://commons.wikimedia.org/wiki/File:BTS_SKY_TRAIN_(8).jpg) by PEAK99, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), via Wikimedia Commons. Cropped and resized to WebP and JPEG by `tools/optimize-hero.py`. The files in `images/` are under the same licence.
 - Line names and colours belong to their operators. This is an independent project, not affiliated with BTS, BEM, MRTA, EBM, SRT or the Airport Rail Link.
 

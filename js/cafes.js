@@ -9,8 +9,8 @@
 
 import { distanceKm } from './geo.js';
 
-const SOURCES = ['/kafe/cafes.json', 'https://kafe-bangkok.pages.dev/data/cafes.json'];
-const KAFE_SITE = 'https://kafe-bangkok.pages.dev/';
+const SOURCES = ['/kafe/cafes.json', 'https://kafe-thailand.pages.dev/data/cafes.json'];
+const KAFE_SITE = 'https://kafe-thailand.pages.dev/';
 export const RADIUS_M = 800;
 
 let cache = null;

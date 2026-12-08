@@ -5,7 +5,7 @@
 // without needing CORS headers from the other site. Cloudflare caches the
 // answer for an hour, so Kafé Thailand is asked at most about once an hour.
 
-const KAFE_DATA = 'https://kafe-bangkok.pages.dev/data/cafes.json';
+const KAFE_DATA = 'https://kafe-thailand.pages.dev/data/cafes.json';
 
 export async function onRequestGet({ request }) {
   let upstream;
