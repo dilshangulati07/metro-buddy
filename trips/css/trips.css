@@ -104,3 +104,8 @@
 .times { grid-template-columns: minmax(0, auto) minmax(32px, 1fr) minmax(0, auto); }
 .times__s { overflow-wrap: anywhere; }
 .opt__actions .btn { white-space: normal; text-align: center; height: auto; padding-top: 8px; padding-bottom: 8px; }
+
+.cafe-picks { list-style: none; margin: 10px 0 14px; padding: 0; display: grid; gap: 6px; }
+.cafe-picks li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.cafe-picks a { font-weight: 600; }
+.cafe-picks span { opacity: .7; font-size: .9em; }

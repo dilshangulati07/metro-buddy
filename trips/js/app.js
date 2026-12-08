@@ -1,5 +1,5 @@
 // app.js - Metro Buddy Trips: UI for plan.js.
-import { plan, fmtTime, fmtDur, nextDay } from './plan.js';
+import { plan, fmtTime, fmtDur, nextDay, straightKm } from './plan.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -29,7 +29,7 @@ const STR = {
     viaLeg: (p, d) => `bus to ${p} (about ${d})`,
     cityNote: 'This is inside the Bangkok area: the Red and Purple lines and city buses are quicker. Plan it on Metro Buddy.',
     openMetro: 'Open Metro Buddy', none: 'No train or bus found for this pair. Try a nearby province.',
-    cafesTitle: (p) => `Cafés in ${p}`, cafesLink: 'See cafés on Kafé', cafesSoon: (p) => `Café picks for ${p} are coming to Kafé.`,
+    cafesTitle: (p) => `Cafés in ${p}`, cafesLink: 'See the must-go cafés on Kafé Thailand', cafesIntro: 'Must-go cafés picked by Kafé Thailand (tap for Google Maps):', cafesSoon: (p) => `Café picks for ${p} are coming to Kafé.`,
     departs: 'Departs', arrives: 'Arrives',
     terminals: {
       mochit: ['Mo Chit 2 (Chatuchak)', 'Buses to the North and Northeast, and to Sa Kaeo, Prachinburi and Chachoengsao. About 2 km from BTS Mo Chit and MRT Chatuchak Park: take a taxi or bus.'],
@@ -65,7 +65,7 @@ const STR = {
     viaLeg: (p, d) => `รถทัวร์ไป${p} (ประมาณ ${d})`,
     cityNote: 'อยู่ในเขตกรุงเทพฯ และปริมณฑล รถไฟฟ้าสายสีแดง สีม่วง และรถเมล์จะเร็วกว่า วางแผนได้ที่ Metro Buddy',
     openMetro: 'เปิด Metro Buddy', none: 'ไม่พบรถไฟหรือรถทัวร์สำหรับเส้นทางนี้ ลองจังหวัดใกล้เคียง',
-    cafesTitle: (p) => `คาเฟ่ใน${p}`, cafesLink: 'ดูคาเฟ่บน Kafé', cafesSoon: (p) => `คาเฟ่แนะนำใน${p} กำลังจะมาบน Kafé`,
+    cafesTitle: (p) => `คาเฟ่ใน${p}`, cafesLink: 'ดูคาเฟ่ห้ามพลาดบน Kafé Thailand', cafesIntro: 'คาเฟ่ห้ามพลาดที่ Kafé Thailand คัดมา (แตะเพื่อเปิด Google Maps):', cafesSoon: (p) => `คาเฟ่แนะนำใน${p} กำลังจะมาบน Kafé`,
     departs: 'ออก', arrives: 'ถึง',
     terminals: {
       mochit: ['หมอชิต 2 (จตุจักร)', 'รถไปภาคเหนือ ภาคอีสาน และสระแก้ว ปราจีนบุรี ฉะเชิงเทรา ห่างจาก BTS หมอชิต และ MRT สวนจตุจักร ประมาณ 2 กม. นั่งแท็กซี่หรือรถเมล์'],
@@ -90,7 +90,10 @@ const METRO = {
 };
 // Provinces that have café picks on Kafé (kept in step with the Kafé site).
 const KAFE = 'https://kafe-bangkok.pages.dev';
-const KAFE_CITIES = new Set(['bangkok']);
+const KAFE_CITIES = {
+  bangkok: '', 'chiang-mai': 'chiang-mai', 'chiang-rai': 'chiang-rai', phuket: 'phuket',
+  krabi: 'krabi', 'prachuap-khiri-khan': 'hua-hin', chonburi: 'pattaya',
+};
 
 const POPULAR = [
   ['bangkok', 'chiang-mai'], ['bangkok', 'phuket'], ['bangkok', 'prachuap-khiri-khan'], ['bangkok', 'chonburi'],
@@ -246,15 +249,22 @@ function render() {
   const shown = res.options.filter((o) => filter === 'all' || (filter === 'train' ? o.kind.startsWith('train') : !o.kind.startsWith('train')));
   const cityCard = () => `<li class="card opt"><p class="leg-note">${ICON_INFO}<span>${esc(t('cityNote'))}</span></p><div class="opt__actions"><a class="btn btn--primary" href="/">${esc(t('openMetro'))}</a></div></li>`;
   const cards = shown.map((o) => (o.kind.startsWith('train') ? trainCard(o) : o.kind === 'bus' ? busCard(o, res) : o.kind === 'city' ? cityCard() : viaCard(o))).join('');
-  const kafe = KAFE_CITIES.has(res.to.id)
-    ? `<a class="btn" href="${KAFE}/${res.to.id === 'bangkok' ? '' : `#city=${res.to.id}`}" rel="noopener">${esc(t('cafesLink'))}</a>`
+  const zone = KAFE_CITIES[res.to.id];
+  const kafe = zone !== undefined
+    ? `<a class="btn btn--primary" href="${KAFE}/${zone ? `#z=${zone}` : ''}" rel="noopener">${esc(t('cafesLink'))}</a>`
     : `<p>${esc(t('cafesSoon')(pname(res.to)))}</p>`;
+  const picks = (data.cafes?.[res.to.id] || [])
+    .map(([name, area, lat, lng, url]) => ({ name, area, url, km: straightKm(res.to, { lat, lng }) }))
+    .sort((a, b) => a.km - b.km).slice(0, 6);
+  const pickList = picks.length
+    ? `<p>${esc(t('cafesIntro'))}</p><ul class="cafe-picks">${picks.map((c) => `<li><a href="${esc(c.url)}" rel="noopener" target="_blank">${esc(c.name)}</a><span>${esc(c.area)}</span></li>`).join('')}</ul>`
+    : '';
   box.innerHTML = `
     <div class="trip-sum"><h2>${esc(pname(res.from))} → ${esc(pname(res.to))}</h2><p>${esc(t('straight')(res.straightKm))}</p></div>
     ${res.city && !res.options.some((o) => o.kind === 'city') ? `<p class="leg-note card" style="margin-bottom:14px">${ICON_INFO}<span>${esc(t('cityNote'))} <a href="/">${esc(t('openMetro'))}</a></span></p>` : ''}
     ${nTrain && nBus ? `<div class="filters" role="group">${[['all', t('all')], ['train', `${t('trains')} (${nTrain})`], ['bus', `${t('buses')} (${nBus})`]].map(([k, l]) => `<button type="button" data-filter="${k}" aria-pressed="${filter === k}">${esc(l)}</button>`).join('')}</div>` : ''}
     ${cards ? `<ol class="opts">${cards}</ol>` : `<div class="card trip-empty">${esc(t('none'))}</div>`}
-    <div class="card trip-cafes"><h3>${esc(t('cafesTitle')(pname(res.to)))}</h3>${kafe}</div>`;
+    <div class="card trip-cafes"><h3>${esc(t('cafesTitle')(pname(res.to)))}</h3>${pickList}${kafe}</div>`;
   $$('[data-filter]', box).forEach((b) => b.addEventListener('click', () => { filter = b.dataset.filter; render(); }));
   document.title = `${pname(res.from)} → ${pname(res.to)} · Metro Buddy Trips`;
 }

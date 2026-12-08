@@ -73,5 +73,6 @@ const out = {
   provinces, stations, trains,
 };
 mkdirSync(join(here, '..', 'data'), { recursive: true });
+out.cafes = JSON.parse(readFileSync(join(here, 'cafes.json'), 'utf8')).cafes;
 writeFileSync(join(here, '..', 'data', 'trips.json'), JSON.stringify(out));
 console.log(`${provinces.length} provinces, ${trains.length} trains, ${stationNames.length} stations`);
