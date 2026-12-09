@@ -207,7 +207,7 @@ function nearText(landmark) {
   const end = resolveEnd(state.graph, landmark.id);
   if (!end || end.far) return t('noStationNear');
   const first = end.options[0];
-  return t('nearStation', stationName(first.id), first.minutes);
+  return t(end.taxi ? 'nearByTaxi' : 'nearStation', stationName(first.id), first.minutes);
 }
 
 function lineOf(id) { return state.graph.lines.get(id); }
@@ -332,7 +332,7 @@ function wireCombo(which) {
       options = hits.map((h) => {
         const id = spotId(h.lat, h.lng, h.name);
         const end = resolveEnd(state.graph, id);
-        const near = end && !end.far ? t('nearStation', stationName(end.options[0].id), end.options[0].minutes) : t('noStationNear');
+        const near = end && !end.far ? t(end.taxi ? 'nearByTaxi' : 'nearStation', stationName(end.options[0].id), end.options[0].minutes) : t('noStationNear');
         return { spot: { id, name: h.name, near: h.detail ? `${near} · ${h.detail}` : near, far: !end || end.far } };
       });
       active = -1;
@@ -577,7 +577,7 @@ function stationChoices(from, to) {
     return opts.map((o) => {
       const forced = resolveEnd(state.graph, state[which], o.id);
       const r = which === 'from' ? findRoutes(state.graph, forced, other) : findRoutes(state.graph, other, forced);
-      return { node: o.id, walk: o.minutes, minutes: r && !r.same && r.fastest ? r.fastest.minutes : null };
+      return { node: o.id, walk: o.minutes, taxi: !!o.taxi, minutes: r && !r.same && r.fastest ? r.fastest.minutes : null };
     }).filter((o) => o.minutes != null);
   };
   return { from: build('from', from, to), to: build('to', to, from) };
@@ -718,7 +718,7 @@ function choicesHtml(route) {
       const st = stationOf(o.node);
       const line = lineOf(st.line);
       const on = o.node === used[which];
-      const extra = o.walk ? ` · ${t('walkMin', o.walk)}` : '';
+      const extra = o.walk ? ` · ${t(o.taxi ? 'taxiMin' : 'walkMin', o.walk)}` : '';
       return `<button type="button" class="pick" data-pick="${which}|${o.node}" aria-pressed="${on}">
         <span class="badge" style="background:${line.color};color:${line.text}">${esc(st.code)}</span>
         <span class="pick__name">${esc(labelOf(line))} · ${esc(nameOf(st))}</span>
@@ -776,7 +776,7 @@ function timeline(route, from, to) {
     <div class="tl__rail"><span class="tl__node"></span></div>
     <div class="tl__body"><div class="tl__kicker">${esc(t('from'))}</div>
       <div class="tl__name">${esc(nameOf(from))}</div><div class="tl__alt">${esc(altNameOf(from))}</div>
-      ${route.access.from ? `<div class="tl__sub">${esc(t('walkFromPoi', stationName(endsOf(route).board), route.access.from))}</div>` : ''}
+      ${route.access.from ? `<div class="tl__sub">${esc(t(from.taxi ? 'taxiFromPoi' : 'walkFromPoi', stationName(endsOf(route).board), route.access.from))}</div>` : ''}
       ${leadWalk.map((w) => `<div class="tl__sub">${esc(t('startWalk', stationName(w.to), w.minutes))}${w.note ? ` · ${esc(w.note)}` : ''}</div>`).join('')}
     </div></li>`);
   if (leadWalk.length) out.push(walkItem());
@@ -838,7 +838,7 @@ function timeline(route, from, to) {
     <div class="tl__body"><div class="tl__kicker">${esc(t('arrive'))}</div>
       <div class="tl__name">${esc(nameOf(to))}</div><div class="tl__alt">${esc(altNameOf(to))}</div>
       ${tailWalk.map((w) => `<div class="tl__sub">${esc(t('walkTo', stationName(w.to), w.minutes))}</div>`).join('')}
-      ${route.access.to ? `<div class="tl__sub">${esc(t('walkToPoi', stationName(endsOf(route).alight), route.access.to))}</div>` : ''}
+      ${route.access.to ? `<div class="tl__sub">${esc(t(to.taxi ? 'taxiToPoi' : 'walkToPoi', stationName(endsOf(route).alight), route.access.to))}</div>` : ''}
     </div></li>`);
   return out.join('');
 }

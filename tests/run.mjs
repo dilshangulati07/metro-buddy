@@ -261,8 +261,13 @@ check('walk is counted in the total', r21.fastest.minutes >= r21.fastest.access.
 const wp = resolveEnd(graph, 'lm:wat-pho');
 const rwp = findRoutes(graph, 'siam', wp);
 check('Siam -> Wat Pho ends with a walk from Sanam Chai', rwp?.fastest && rwp.fastest.access.to >= 1);
-const far = resolveEnd(graph, 'pt:13.95,100.80,Far away');
-check('a spot far from any station says so', far.far === true);
+const far = resolveEnd(graph, 'pt:14.60,101.40,Far away');
+check('a spot far outside Bangkok says so', far.far === true);
+// Southern Bus Terminal (Sai Tai Mai): no station to walk to, so a taxi to the nearest
+const sbt = resolveEnd(graph, 'pt:13.78360,100.41950,Southern Bus Terminal');
+check('Southern Bus Terminal goes by taxi to a station', !sbt.far && sbt.taxi === true && sbt.options[0].minutes >= 5);
+const rs = findRoutes(graph, 'bang-wa', sbt);
+check('Bang Wa -> Southern Bus Terminal finds a route', rs?.fastest && rs.fastest.access.to >= 5);
 
 console.log('\nStation choice');
 const bwBts = resolveEnd(graph, 'bang-wa', 'S12');

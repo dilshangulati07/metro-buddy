@@ -14,6 +14,25 @@ const WALK_M_PER_MIN = 75; // an unhurried pace on Bangkok pavements
 const DETOUR = 1.3; // streets are not straight lines
 const MAX_KM = 1.6; // further than this and a taxi makes more sense
 const MAX_NODES = 6;
+// Further than MAX_KM: take a taxi or motorbike taxi to one of the nearest
+// stations instead of refusing the trip (e.g. the Southern Bus Terminal).
+const TAXI_MAX_KM = 25;
+const TAXI_KMH = 22; // Bangkok traffic, door to door
+const TAXI_WAIT = 4; // minutes to get a ride
+
+export function taxiMinutes(km) {
+  return Math.round(TAXI_WAIT + ((km * DETOUR) / TAXI_KMH) * 60);
+}
+
+/** The nearest stations by taxi, for spots with nothing in walking distance. */
+export function taxiNodes(point, stations) {
+  return [...stations.values()]
+    .map((s) => ({ id: s.id, km: distanceKm(point, s) }))
+    .filter((n) => n.km <= TAXI_MAX_KM)
+    .sort((a, b) => a.km - b.km)
+    .slice(0, 4)
+    .map((n) => ({ ...n, minutes: taxiMinutes(n.km), taxi: true }));
+}
 
 let landmarks = [];
 const byId = new Map();
@@ -88,8 +107,10 @@ export function resolveEnd(graph, id, forceNode = null) {
   }
   const spot = id.startsWith('lm:') ? byId.get(id) : id.startsWith('pt:') ? spotOf(id) : null;
   if (!spot) return null;
-  const near = nearbyNodes(spot, graph.stations);
+  const walkable = nearbyNodes(spot, graph.stations);
+  const near = walkable.length ? walkable : taxiNodes(spot, graph.stations);
   if (!near.length) return { ...spot, kind: spot.kind === 'spot' ? 'spot' : 'landmark', far: true, nodes: new Map(), options: [] };
+  const taxi = !walkable.length;
   const use = forceNode ? near.filter((n) => n.id === forceNode) : near;
   const chosen = use.length ? use : near;
   return {
@@ -99,6 +120,7 @@ export function resolveEnd(graph, id, forceNode = null) {
     nodes: new Map(chosen.map((n) => [n.id, n.minutes])),
     strict: chosen.length < near.length,
     options: near,
+    taxi,
   };
 }
 
