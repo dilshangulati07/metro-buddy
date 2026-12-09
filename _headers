@@ -16,3 +16,12 @@
 
 /images/*
   Cache-Control: public, max-age=604800
+
+/js/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/css/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/
+  Cache-Control: public, max-age=0, must-revalidate
