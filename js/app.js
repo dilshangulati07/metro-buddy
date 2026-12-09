@@ -539,7 +539,9 @@ function planRoute({ fromHash = false } = {}) {
   const res = findRoutes(state.graph, from, to);
   if (!res) { status.textContent = t('noRoute'); return; }
   if (res.same || (from.place && from.place === to.place && from.kind === 'place' && to.kind === 'place')) { status.textContent = t('samePlace'); return; }
-  status.textContent = '';
+  const far = [from, to].find((e) => e.taxi);
+  const farEnds = far && res.fastest ? endsOf(res.fastest) : null;
+  status.textContent = far && farEnds ? t('taxiStatus', nameOf(far), stationName(far === from ? farEnds.board : farEnds.alight)) : '';
   state.routes = res;
   state.tab = 'fastest';
   state.choices = stationChoices(from, to);
@@ -602,6 +604,36 @@ function money(amount, exact) {
   return exact ? t('baht', amount) : t('aboutBaht', amount);
 }
 
+// Bangkok meter taxi: 35 baht for the first km, then about 6.5-7 baht a km
+// plus a little for traffic. Motorbike taxis cost about the same for short hops.
+function taxiFare(km) {
+  const road = km * 1.3;
+  const low = Math.round((35 + Math.max(0, road - 1) * 6.5) / 10) * 10;
+  return [low, low + 40];
+}
+
+/** A clear box when one end has no station in walking distance. */
+function taxiNote(route, from, to) {
+  const ends = endsOf(route);
+  const rows = [];
+  for (const [end, node, mins, key] of [[from, ends.board, route.access.from, 'taxiNoteFrom'], [to, ends.alight, route.access.to, 'taxiNoteTo']]) {
+    if (!end?.taxi) continue;
+    const opt = end.options.find((o) => o.id === node) || end.options[0];
+    const st = stationOf(node);
+    const [lo, hi] = taxiFare(opt.km);
+    const near = end.options[0];
+    const chip = (o) => { const s2 = stationOf(o.id); const l = lineOf(s2.line); return `<span class="badge" style="background:${l.color};color:${l.text}">${esc(s2.code)}</span> <b>${esc(nameOf(s2))}</b> · ${esc(t('kmAway', o.km.toFixed(1)))}`; };
+    rows.push(`<div class="taxi-note__row">
+      <p class="taxi-note__title">${ICON_TAXI}${esc(t('taxiNoteTitle', nameOf(end)))}</p>
+      <p>${esc(t('taxiNearest'))} ${chip(near)}</p>
+      ${near.id !== opt.id ? `<p>${esc(t('taxiQuicker'))} ${chip(opt)}</p>` : ''}
+      <p>${esc(t(key, nameOf(st), nameOf(end), mins, lo, hi))}</p>
+    </div>`);
+  }
+  return rows.length ? `<div class="taxi-note" role="note">${rows.join('')}</div>` : '';
+}
+const ICON_TAXI = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="M9 4h6l.7 2.6c.9.1 1.6.6 2 1.4l1.4 3.1c.6.3.9.9.9 1.6V17a1 1 0 0 1-1 1h-1.2a2.3 2.3 0 0 1-4.5 0h-2.6a2.3 2.3 0 0 1-4.5 0H5a1 1 0 0 1-1-1v-4.3c0-.7.3-1.3.9-1.6L6.3 8c.4-.8 1.1-1.3 2-1.4L9 4Zm-.6 4.6c-.3 0-.6.2-.7.5l-1 2.2h10.6l-1-2.2c-.1-.3-.4-.5-.7-.5H8.4Z"/></svg>';
+
 function renderResult() {
   const section = $('#result');
   const inner = $('#result-inner');
@@ -626,6 +658,7 @@ function renderResult() {
 
   const hits = alertsFor(routeScope(route));
   inner.innerHTML = `
+    ${taxiNote(route, from, to)}
     ${hits.length ? `<div class="route-alerts" role="note"><p class="route-alerts__title">${esc(t('alertOnRoute'))}</p>${hits.map(alertHtml).join('')}</div>` : ''}
     <div class="summary" role="group" aria-label="${esc(nameOf(from))} - ${esc(nameOf(to))}">
       <h2 class="summary__route"><span>${esc(nameOf(from))}</span>${ICON.arrow}<span>${esc(nameOf(to))}</span></h2>

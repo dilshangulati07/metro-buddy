@@ -605,3 +605,10 @@ html[lang="th"] .fare__title { letter-spacing: 0; text-transform: none; font-siz
 .trips-ad p { margin: 0; color: #FFE9D6; font-size: .95rem; }
 .trips-ad__cta { background: #fff; color: #10352E; font-weight: 700; text-decoration: none; padding: 12px 18px; border-radius: 12px; white-space: nowrap; }
 @media (max-width: 700px) { .trips-ad { grid-template-columns: auto 1fr; } .trips-ad__cta { grid-column: 1 / -1; text-align: center; } }
+
+/* No station in walking distance: say so plainly */
+.taxi-note { background: var(--warn-bg); border-left: 5px solid #C98A00; border-radius: var(--r); padding: 14px 16px; display: grid; gap: 12px; margin-bottom: 14px; }
+.taxi-note p { margin: 0; line-height: 1.5; }
+.taxi-note__title { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--ink); }
+.taxi-note__title svg { width: 22px; height: 22px; color: #B07800; flex: none; }
+.taxi-note .badge { display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: .8em; font-weight: 700; }
