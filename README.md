@@ -4,7 +4,9 @@
 
 **Live demo: [metro-buddy.pages.dev](https://metro-buddy.pages.dev)**
 
-Metro Buddy covers all 10 urban rail lines in Bangkok: BTS Sukhumvit, Silom and Gold, MRT Blue, Purple, Yellow and Pink, the Airport Rail Link, and the SRT Dark and Light Red lines. That's 195 stations. Pick two stations and it shows the fastest route, a step-by-step timeline with platform numbers, and the fare for adults, students and seniors. It works in English and Thai.
+Metro Buddy covers all 10 urban rail lines in Bangkok: BTS Sukhumvit, Silom and Gold, MRT Blue, Purple, Yellow and Pink, the Airport Rail Link, and the SRT Dark and Light Red lines. That's 195 stations. Pick two stations and it shows the fastest route, a step-by-step timeline with platform numbers, and the fare for adults, students and seniors. You can also start or end at a landmark or any place found on the map: if it is too far to walk from a station, Metro Buddy names the nearest station and tells you to take a taxi or motorbike taxi for the last part, with the time and a fare estimate. It works in English and Thai.
+
+For trips outside Bangkok it links to [Thai Trips](https://thai-trips.pages.dev), and it shows cafés near your destination from [Kafé Thailand](https://kafe-thailand.pages.dev).
 
 It's built with plain HTML, CSS and JavaScript: no framework and no build step. A small backend (Cloudflare Pages Functions and a D1 database, in `functions/`) adds live service alerts, "Report a problem" and anonymous usage counts. I built it as a portfolio project.
 
@@ -66,7 +68,7 @@ Platform numbers follow the same rule. They're used only where a source confirms
 
 - **HTML, CSS and JavaScript** (ES modules). No framework, no build step and no runtime dependencies.
 - **SVG** for the network map, with automatic label placement (`js/map-layout.js`, `js/labels.js`).
-- **Node.js** for the data build script and the test suite (86 tests: routes, fares, fare checks, platforms and data integrity).
+- **Node.js** for the data build script and the test suite (102 tests: routes, fares, fare checks, platforms, taxi hand-offs and data integrity).
 - **Cloudflare Pages** hosting, with a small Pages Function (`functions/kafe/cafes.json.js`) that loads the café list from Kafé Thailand on the same origin.
 - `localStorage` for recent and saved routes, and Google Fonts (Bricolage Grotesque, Manrope, IBM Plex Sans Thai).
 
@@ -77,7 +79,7 @@ Platform numbers follow the same rule. They're used only where a source confirms
 - **Stations and coordinates:** compiled for this project. Coordinates are approximate.
 - **Trips:** SRT train times from [rail-thailand.pages.dev](https://rail-thailand.pages.dev/trains) (the official timetable, updated 6 Jan 2026); Bangkok-Chiang Mai fares from [train36](https://www.train36.com/bangkok-to-chiang-mai-train.html); bus fares and terminals from Transport Co. (BKS) notices. Road distances are approximate.
 - **Places (landmarks):** names and locations from [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the ODbL, in `data/landmarks.json`. The live map search uses OpenStreetMap's Nominatim service.
-- **Cafés:** [Kafé Thailand](https://kafe-thailand.pages.dev) ([source](https://github.com/dilshangulati07/kafe-bangkok)).
+- **Cafés:** [Kafé Thailand](https://kafe-thailand.pages.dev) ([source](https://github.com/dilshangulati07/kafe-thailand)).
 - **Hero photo:** [BTS SkyTrain](https://commons.wikimedia.org/wiki/File:BTS_SKY_TRAIN_(8).jpg) by PEAK99, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), via Wikimedia Commons. Cropped and resized to WebP and JPEG by `tools/optimize-hero.py`. The files in `images/` are under the same licence.
 - Line names and colours belong to their operators. This is an independent project, not affiliated with BTS, BEM, MRTA, EBM, SRT or the Airport Rail Link.
 
@@ -130,4 +132,4 @@ It's a static site on Cloudflare Pages (https://metro-buddy.pages.dev), connecte
 
 ---
 
-Built by **Dilshan Gulati** · [Portfolio](https://dilshangulati.pages.dev) · [Kafé Thailand](https://github.com/dilshangulati07/kafe-bangkok)
+Built by **Dilshan Gulati** · [Portfolio](https://dilshangulati.pages.dev) · [Kafé Thailand](https://github.com/dilshangulati07/kafe-thailand)
