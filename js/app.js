@@ -1181,6 +1181,7 @@ function renderStation(placeId) {
         <button type="button" class="btn btn--primary" data-act="from">${esc(t('routeFromHere'))}</button>
         <button type="button" class="btn" data-act="to">${esc(t('routeToHere'))}</button>
         <a class="btn" href="https://www.google.com/maps/search/?api=1&query=${mapsQuery}" target="_blank" rel="noopener">${esc(t('openMaps'))}</a>
+        <a class="btn" href="https://stay-thailand.pages.dev/#st=${encodeURIComponent(first.id)}">${esc(t('hotelsNear'))}</a>
       </div>
       ${stationAlerts.length ? `<div class="route-alerts station__alerts" role="note"><p class="route-alerts__title">${esc(t('alertAtStation'))}</p>${stationAlerts.map(alertHtml).join('')}</div>` : ''}
       <div class="station__grid">
